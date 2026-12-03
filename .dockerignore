@@ -1,0 +1,13 @@
+node_modules
+**/node_modules
+dist
+**/dist
+.git
+.github
+.turbo
+data
+coverage
+*.log
+*.sqlite
+*.sqlite3
+.DS_Store

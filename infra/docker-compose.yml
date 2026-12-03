@@ -1,0 +1,29 @@
+services:
+  server:
+    build:
+      context: ..
+      dockerfile: apps/server/Dockerfile
+    container_name: subbook-server
+    restart: unless-stopped
+    ports:
+      - '8787:8787'
+    environment:
+      SUBBOOK_HOST: 0.0.0.0
+      SUBBOOK_PORT: '8787'
+      SUBBOOK_DB: /data/subbook.sqlite3
+    volumes:
+      - subbook-data:/data
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:8787/api/health').then((r) => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1));"
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  subbook-data:

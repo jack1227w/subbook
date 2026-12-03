@@ -1,0 +1,31 @@
+name: Bug report
+description: Something is broken or behaves unexpectedly.
+title: '[bug] '
+labels: ['bug']
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Steps, expected behavior, and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / commit
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Android
+        - iOS
+        - Web
+        - Server / self-host
+        - Desktop (planned)
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      render: shell
