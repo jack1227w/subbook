@@ -104,6 +104,11 @@ Docker is not required for development; the server can run directly with Node.js
 
 No paid tier is planned. If the project becomes useful, donations or a hosted demo may follow.
 
+## Development process
+
+See [docs/development-process.md](docs/development-process.md) for the full phase plan, definition of done,
+release checklist and device gates.
+
 ## Testing
 
 See [docs/testing.md](docs/testing.md) for the device matrix and the manual checklist.
