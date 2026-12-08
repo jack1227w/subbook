@@ -104,6 +104,11 @@ Docker is not required for development; the server can run directly with Node.js
 
 No paid tier is planned. If the project becomes useful, donations or a hosted demo may follow.
 
+## Testing
+
+See [docs/testing.md](docs/testing.md) for the device matrix and the manual checklist.
+The import v1 can be verified in a browser; notifications and share sheets require real phones.
+
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md). Good first issues will be published after the first release.
