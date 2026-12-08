@@ -4,6 +4,8 @@
 
 No ads. No data selling. Accounts are optional. Self-host it, or use it offline on your phone.
 
+> [中文 README](README.zh-CN.md) · [中文开发文档](docs/zh-CN/README.md)
+
 > Status: **Week 1 foundation.** The typed domain core, API skeleton and a web preview are in place.
 > Android/iOS are next. This is an early public build, not a finished product.
 

@@ -1,3 +1,5 @@
+> 中文版：[zh-CN/adr/0002-local-first.md](../zh-CN/adr/0002-local-first.md)
+
 # ADR 0002: Local-first, optional sync, local notifications
 
 - Status: accepted

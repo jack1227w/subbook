@@ -4,6 +4,8 @@
 
 无广告、不卖数据、账号可选。可以离线用，也可以自己部署服务端。
 
+> [English README](README.md) · [中文开发文档](docs/zh-CN/README.md)
+
 > 状态：**第 1 周地基**。领域逻辑、API 骨架和 Web 预览已经跑通，Android/iOS 在下一步。
 > 这是早期公开版本，不是完成品。
 

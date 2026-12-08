@@ -1,3 +1,5 @@
+> 中文版：[architecture](zh-CN/architecture.md)
+
 # Architecture
 
 SubBook is a local-first subscription tracker with an optional self-hosted sync server.

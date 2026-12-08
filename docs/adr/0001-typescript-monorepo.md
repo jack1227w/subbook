@@ -1,3 +1,5 @@
+> 中文版：[zh-CN/adr/0001-typescript-monorepo.md](../zh-CN/adr/0001-typescript-monorepo.md)
+
 # ADR 0001: TypeScript monorepo with Expo and Fastify
 
 - Status: accepted

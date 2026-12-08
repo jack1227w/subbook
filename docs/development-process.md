@@ -1,3 +1,5 @@
+> 中文版：[development-process](zh-CN/development-process.md)
+
 # SubBook · Complete Development Process v1.0
 
 > Owner: solo full-stack developer (full-time, 6–8 h/day)  

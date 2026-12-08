@@ -1,3 +1,5 @@
+> 中文版：[zh-CN/adr/0003-node-sqlite-first.md](../zh-CN/adr/0003-node-sqlite-first.md)
+
 # ADR 0003: Start with Node's built-in SQLite, not an ORM
 
 - Status: accepted

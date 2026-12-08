@@ -1,3 +1,5 @@
+> 中文版：[testing](zh-CN/testing.md)
+
 # Testing and device matrix
 
 Real devices are required for anything the operating system owns: notifications, permissions,
