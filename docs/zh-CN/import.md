@@ -2,7 +2,7 @@
 
 SubBook 第一版不登录、不连服务器就能导入。所有解析都在浏览器里完成，原始收据/文件不会上传。
 
-![导入向导](../screenshot-import.png)
+![导入向导](../screenshot-import-preview.png)
 
 ## 现在支持什么
 

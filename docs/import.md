@@ -3,7 +3,7 @@
 SubBook v1 can import subscriptions without an account or a server. Everything is parsed in the
 browser; the raw receipt or file is not uploaded anywhere.
 
-![Import wizard](screenshot-import.png)
+![Import wizard](screenshot-import-preview.png)
 
 ## What works today
 
