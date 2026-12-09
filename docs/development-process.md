@@ -4,7 +4,7 @@
 
 > Owner: solo full-stack developer (full-time, 6–8 h/day)  
 > Goal: open-source, self-hosted subscription tracker for a global audience, shipping Android first, then iOS/iPad, then desktop.  
-> Current state: **Week 1 complete** — monorepo, typed domain core (44 tests), Fastify + SQLite API skeleton (3 tests), React web preview, CI, Docker config, docs, MIT license.
+> Current state: **Phase A complete (2026-12-09)** — import v1 (receipt/CSV/JSON, 16 tests), local web app (CRUD, local storage, import wizard, export), domain core 44 tests, API skeleton 3 tests, CI, Docker config, docs, MIT license. Next: Phase B, accounts + sync.
 
 ---
 
@@ -71,7 +71,7 @@
 
 ## 4. Phase details
 
-### Phase A — Import v1 + local web app (Week 2)
+### Phase A — Import v1 + local web app (Week 2) ✅ complete
 
 **Goal:** a user can open the web app, add subscriptions, import them from CSV/JSON or pasted receipt text, and keep data locally without a server.
 

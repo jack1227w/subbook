@@ -5,7 +5,8 @@
     "types": ["node", "vite/client"],
     "baseUrl": ".",
     "paths": {
-      "@subbook/core": ["../../packages/core/src/index.ts"]
+      "@subbook/core": ["../../packages/core/src/index.ts"],
+      "@subbook/importers": ["../../packages/importers/src/index.ts"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.ts"]

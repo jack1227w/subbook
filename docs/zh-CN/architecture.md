@@ -34,6 +34,7 @@ flowchart LR
 | 包 | 职责 | 运行环境 |
 |---|---|---|
 | `packages/core` | 类型化领域逻辑，无框架依赖 | Node、浏览器、React Native |
+| `packages/importers` | 收据/CSV/JSON 解析与去重 | Node、浏览器 |
 | `apps/web` | Web 预览，以后做 PWA | React + Vite |
 | `apps/mobile`（计划） | Android/iOS、本地 SQLite、本地通知 | Expo React Native |
 | `apps/server` | 可选同步 API、账号、历史 | Fastify、Node 24、SQLite |

@@ -6,7 +6,8 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@subbook/core': fileURLToPath(new URL('../../packages/core/src/index.ts', import.meta.url))
+      '@subbook/core': fileURLToPath(new URL('../../packages/core/src/index.ts', import.meta.url)),
+      '@subbook/importers': fileURLToPath(new URL('../../packages/importers/src/index.ts', import.meta.url))
     }
   },
   server: {

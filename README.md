@@ -6,10 +6,10 @@ No ads. No data selling. Accounts are optional. Self-host it, or use it offline 
 
 > [中文 README](README.zh-CN.md) · [中文开发文档](docs/zh-CN/README.md)
 
-> Status: **Week 1 foundation.** The typed domain core, API skeleton and a web preview are in place.
-> Android/iOS are next. This is an early public build, not a finished product.
+> Status: **Phase A — import v1 + local web app.** The web app now has real CRUD, local storage,
+> receipt/CSV/JSON import and export. Accounts, sync and mobile are next. Early public build.
 
-![SubBook web preview](docs/screenshot-web.png)
+![SubBook web app](docs/screenshot-app.png)
 
 ## Why
 
@@ -26,12 +26,21 @@ Most trackers are mobile-only, US-bank-first, or closed source. SubBook aims to 
 | Area | Status |
 |---|---|
 | Typed domain core (cycles, dates, currencies, totals, CSV, import/export) | ✅ 44 tests |
+| Import v1: receipt text, CSV, JSON, preview/edit/dedupe | ✅ 16 tests |
+| Web app: local CRUD, local storage, import wizard, JSON/CSV export | ✅ Chrome end-to-end verified |
 | Fastify API skeleton with SQLite + health check | ✅ 3 tests |
-| React web preview | ✅ |
-| Android / iOS app | ⏳ Week 4 |
-| Optional accounts + sync | ⏳ Week 2–3 |
-| Local renewal notifications | ⏳ Week 4 |
+| Android / iOS app | ⏳ Phase C, Week 4 |
+| Optional accounts + sync | ⏳ Phase B, Week 3 |
+| Local renewal notifications | ⏳ Phase D, Week 5 |
 | Self-host Docker image | 🧪 config included, not released yet |
+
+## Import subscriptions
+
+Paste a receipt email, upload a CSV/JSON file, or add subscriptions manually. Everything is parsed
+in the browser, previewed and de-duplicated before it is saved. No account or server is required.
+
+Read the [import guide](docs/import.md) and try [`samples/subscriptions.sample.csv`](samples/subscriptions.sample.csv).
+
 
 ## Quickstart
 
@@ -43,21 +52,21 @@ corepack prepare pnpm@11.28.5 --activate
 pnpm install
 ```
 
-Terminal 1 — API:
-
-```bash
-pnpm dev:server
-# http://127.0.0.1:8787/api/health
-```
-
-Terminal 2 — Web preview:
+Web app:
 
 ```bash
 pnpm dev:web
 # http://localhost:5173
 ```
 
-The web app falls back to sample data if the API is not running.
+The web app stores data in the browser; the API is optional and only used for future sync.
+
+Optional API:
+
+```bash
+pnpm dev:server
+# http://127.0.0.1:8787/api/health
+```
 
 ### Tests
 
@@ -72,10 +81,11 @@ pnpm build
 ```
 apps/
   server/          Fastify + node:sqlite API
-  web/             React + Vite preview
+  web/             React + Vite local-first app
   mobile/          Expo app (coming)
 packages/
   core/            Framework-free domain logic, shared by all clients
+  importers/       Receipt / CSV / JSON parsers and de-duplication
 infra/
   docker-compose.yml
 docs/

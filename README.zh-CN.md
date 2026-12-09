@@ -6,10 +6,10 @@
 
 > [English README](README.md) · [中文开发文档](docs/zh-CN/README.md)
 
-> 状态：**第 1 周地基**。领域逻辑、API 骨架和 Web 预览已经跑通，Android/iOS 在下一步。
-> 这是早期公开版本，不是完成品。
+> 状态：**阶段 A —— 导入第一版 + 本地 Web App**。现在能真实增删改、本地保存、粘贴收据/上传 CSV/JSON 导入、导出备份。
+> 账号、同步和手机端在下一步。这是早期公开版本，不是完成品。
 
-![SubBook Web 预览](docs/screenshot-web.png)
+![SubBook Web App](docs/screenshot-app.png)
 
 ## 为什么做
 
@@ -26,12 +26,21 @@ AI 工具、流媒体、云存储、音乐、软件会员……订阅越来越�
 | 模块 | 状态 |
 |---|---|
 | 类型化领域核心（周期/日期/币种/统计/CSV/导入导出） | ✅ 44 个测试 |
+| 导入第一版：收据文本 / CSV / JSON、预览编辑去重 | ✅ 16 个测试 |
+| Web App：本地增删改、本地存储、导入向导、JSON/CSV 导出 | ✅ Chrome 端到端验证 |
 | Fastify + SQLite API 骨架、健康检查 | ✅ 3 个测试 |
-| React Web 预览 | ✅ |
-| Android / iOS App | ⏳ 第 4 周 |
-| 可选账号与同步 | ⏳ 第 2–3 周 |
-| 本地续费提醒 | ⏳ 第 4 周 |
+| Android / iOS App | ⏳ 阶段 C，第 4 周 |
+| 可选账号与同步 | ⏳ 阶段 B，第 3 周 |
+| 本地续费提醒 | ⏳ 阶段 D，第 5 周 |
 | 自托管 Docker 镜像 | 🧪 配置已写，尚未发布 |
+
+## 导入订阅
+
+可以粘贴收据邮件、上传 CSV/JSON，或者手动新增。解析、预览、去重都在浏览器里完成，
+不需要账号，也不需要服务端。
+
+看 [导入说明](docs/zh-CN/import.md)，或者直接用示例文件 [`samples/subscriptions.sample.csv`](samples/subscriptions.sample.csv)。
+
 
 ## 快速开始
 
@@ -43,21 +52,21 @@ corepack prepare pnpm@11.28.5 --activate
 pnpm install
 ```
 
-终端 1：API
-
-```bash
-pnpm dev:server
-# http://127.0.0.1:8787/api/health
-```
-
-终端 2：Web 预览
+Web App：
 
 ```bash
 pnpm dev:web
 # http://localhost:5173
 ```
 
-API 没启动时，Web 会用示例数据展示界面。
+数据存在浏览器里；API 是可选的，留给以后的同步功能。
+
+可选 API：
+
+```bash
+pnpm dev:server
+# http://127.0.0.1:8787/api/health
+```
 
 ### 测试
 
@@ -72,10 +81,11 @@ pnpm build
 ```
 apps/
   server/          Fastify + node:sqlite API
-  web/             React + Vite 预览
+  web/             React + Vite 本地优先 App
   mobile/          Expo App（即将加入）
 packages/
   core/            框架无关的领域逻辑，所有端共享
+  importers/       收据 / CSV / JSON 解析与去重
 infra/
   docker-compose.yml
 docs/

@@ -34,6 +34,7 @@ flowchart LR
 | Package | Responsibility | Runtime |
 |---|---|---|
 | `packages/core` | Typed domain logic, no framework dependencies | Node, browser, React Native |
+| `packages/importers` | Receipt/CSV/JSON parsing and de-duplication | Node, browser |
 | `apps/web` | Web preview and future PWA | React + Vite |
 | `apps/mobile` (planned) | Android/iOS app, local SQLite, local notifications | Expo React Native |
 | `apps/server` | Optional sync API, accounts, history | Fastify, Node 24, SQLite |
