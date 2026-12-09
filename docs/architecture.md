@@ -42,24 +42,19 @@ flowchart LR
 
 ## Data flow
 
-Today (Week 1):
+Today (web):
 
-- The web preview imports sample data from `packages/core`.
-- The API exposes only `GET /api/health` and `GET /api/version`.
-
-Planned (Week 2–3):
-
-1. The client stores the document in local storage (SQLite on mobile).
-2. A local change marks the document dirty and schedules a sync.
-3. The client sends `{ data, baseVersion }` to `PUT /api/data`.
-4. The server increments the version, archives the previous version in `history`, and returns the new version.
-5. On `409 Conflict`, the client shows a diff-like dialog: use server version or overwrite it.
-6. History can be restored into a new version, so both sides remain recoverable.
+- The web app stores the document in `localStorage` and imports receipts/CSV/JSON locally.
+- Accounts and sync are optional. The client sends `{ data, baseVersion, device }` to `PUT /api/data`.
+- The server increments the version, archives the previous document in `history`, and returns the new version.
+- On `409 Conflict`, the web app asks whether to keep the local or cloud version; no automatic merge.
+- History can be restored as a new version, so both sides remain recoverable.
+- Mobile will use SQLite instead of `localStorage` and reuse the same API.
 
 ## Security model
 
 - Self-hosted by default; the server binds to `127.0.0.1`.
-- Passwords hashed with a memory-hard KDF; session tokens stored hashed.
+- Passwords hashed with scrypt; session tokens stored as SHA-256 hashes and expire after 30 days.
 - Sync payloads are JSON documents; no plaintext passwords ever synced.
 - Public deployments must use HTTPS behind a reverse proxy.
 - No telemetry in the client, no third-party scripts in the web app.

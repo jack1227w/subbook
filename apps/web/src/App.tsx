@@ -24,6 +24,7 @@ import {
 import type { ImportCandidate } from '@subbook/importers';
 import ImportDialog from './ImportDialog';
 import SubscriptionForm from './SubscriptionForm';
+import SyncPanel, { ConflictDialog } from './SyncPanel';
 import {
   DownloadIcon,
   EditIcon,
@@ -35,6 +36,7 @@ import {
   UploadIcon
 } from './icons';
 import { clearState, loadState, saveState } from './storage';
+import { useCloudSync } from './useCloudSync';
 
 const SORT_LABELS: Record<SortMode, string> = {
   renewal: '按续费日',
@@ -75,7 +77,9 @@ export default function App() {
   const [editing, setEditing] = useState<Subscription | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [toast, setToast] = useState('');
+  const [syncOpen, setSyncOpen] = useState(false);
 
+  const sync = useCloudSync(state, setState);
   const today = useMemo(() => todayISO(), []);
 
   useEffect(() => {
@@ -191,6 +195,17 @@ export default function App() {
   };
 
   const hasAny = state.subscriptions.length > 0;
+  const syncLabel = !sync.session
+    ? '仅本机'
+    : sync.status === 'conflict'
+      ? '同步冲突'
+      : sync.status === 'syncing'
+        ? '同步中'
+        : sync.status === 'error'
+          ? '同步异常'
+          : sync.pending
+            ? '待同步'
+            : `已同步 v${sync.session.version}`;
 
   return (
     <div className="shell">
@@ -203,10 +218,15 @@ export default function App() {
           </span>
         </div>
         <div className="top-actions">
-          <span className="local-chip">
+          <button
+            type="button"
+            className={`local-chip ${sync.session ? 'is-connected' : ''} ${sync.status === 'conflict' ? 'is-conflict' : ''}`}
+            onClick={() => setSyncOpen(true)}
+            title="账号与同步"
+          >
             <i />
-            仅本机
-          </span>
+            {syncLabel}
+          </button>
           <button type="button" className="button ghost" onClick={() => setImportOpen(true)}>
             <UploadIcon /> 导入
           </button>
@@ -466,7 +486,11 @@ export default function App() {
       </main>
 
       <footer className="app-footer">
-        <span>本地优先 · 数据只保存在这个浏览器 · 还没有账号/同步</span>
+        <span>
+          {sync.session
+            ? `已连接 ${sync.session.email} · 本地优先`
+            : '本地优先 · 数据只保存在这个浏览器 · 还没有账号/同步'}
+        </span>
         <div className="footer-actions">
           <button type="button" className="link-button" onClick={exportJson}>
             <DownloadIcon /> 导出 JSON
@@ -495,6 +519,21 @@ export default function App() {
           subscriptions={state.subscriptions}
           onImport={importCandidates}
           onClose={() => setImportOpen(false)}
+        />
+      )}
+      {syncOpen && (
+        <SyncPanel
+          sync={sync}
+          subscriptionCount={state.subscriptions.length}
+          onClose={() => setSyncOpen(false)}
+        />
+      )}
+      {sync.conflict && (
+        <ConflictDialog
+          conflict={sync.conflict}
+          localCount={state.subscriptions.length}
+          busy={sync.busy}
+          onChoose={(choice) => void sync.resolveConflict(choice)}
         />
       )}
       {toast && <div className="toast">{toast}</div>}

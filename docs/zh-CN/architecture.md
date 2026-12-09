@@ -42,24 +42,19 @@ flowchart LR
 
 ## 数据流
 
-现在（第 1 周）：
+现在（Web）：
 
-- Web 预览从 `packages/core` 取示例数据。
-- API 只有 `GET /api/health` 和 `GET /api/version`。
-
-计划（第 2–3 周）：
-
-1. 客户端把文档存在本地（手机用 SQLite）。
-2. 本地改动标记为 dirty，并安排同步。
-3. 客户端把 `{ data, baseVersion }` 发给 `PUT /api/data`。
-4. 服务端版本号 +1，把上一版存进 `history`，返回新版本。
-5. 遇到 `409 Conflict`，客户端弹窗：用服务器版本，或覆盖服务器。
-6. 历史版本可以恢复成新版本，两边的数据都能找回。
+- Web 把文档存在 `localStorage`，收据/CSV/JSON 导入也在浏览器里完成。
+- 账号和同步可选。客户端把 `{ data, baseVersion, device }` 发给 `PUT /api/data`。
+- 服务端版本号 +1，把上一版存进 `history`，返回新版本。
+- 遇到 `409 Conflict`，网页问你要保留本机还是云端；不自动合并。
+- 历史版本可以恢复成新版本，两边的数据都能找回。
+- 手机端以后用 SQLite 代替 `localStorage`，复用同一套 API。
 
 ## 安全模型
 
 - 默认自托管；服务端监听 `127.0.0.1`。
-- 密码用 memory-hard KDF 哈希；会话令牌只存哈希。
+- 密码用 scrypt 哈希；会话令牌只存 SHA-256 哈希，30 天过期。
 - 同步的是 JSON 文档；永远不同步明文密码。
 - 公网部署必须放在 HTTPS 反向代理后面。
 - 客户端无遥测，Web 不加载第三方脚本。

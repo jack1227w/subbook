@@ -6,8 +6,8 @@ No ads. No data selling. Accounts are optional. Self-host it, or use it offline 
 
 > [中文 README](README.zh-CN.md) · [中文开发文档](docs/zh-CN/README.md)
 
-> Status: **Phase A — import v1 + local web app.** The web app now has real CRUD, local storage,
-> receipt/CSV/JSON import and export. Accounts, sync and mobile are next. Early public build.
+> Status: **Phase B — optional accounts + sync.** Import v1, local web app, accounts, versioned
+> sync, conflict handling and history restore are in place. Mobile is next. Early public build.
 
 ![SubBook web app](docs/screenshot-app.png)
 
@@ -28,11 +28,11 @@ Most trackers are mobile-only, US-bank-first, or closed source. SubBook aims to 
 | Typed domain core (cycles, dates, currencies, totals, CSV, import/export) | ✅ 44 tests |
 | Import v1: receipt text, CSV, JSON, preview/edit/dedupe | ✅ 16 tests |
 | Web app: local CRUD, local storage, import wizard, JSON/CSV export | ✅ Chrome end-to-end verified |
-| Fastify API skeleton with SQLite + health check | ✅ 3 tests |
+| Accounts + versioned sync, conflict handling, history restore | ✅ 10 sync tests + Chrome E2E |
+| Fastify API with SQLite, health check and self-host config | ✅ 15 tests |
 | Android / iOS app | ⏳ Phase C, Week 4 |
-| Optional accounts + sync | ⏳ Phase B, Week 3 |
 | Local renewal notifications | ⏳ Phase D, Week 5 |
-| Self-host Docker image | 🧪 config included, not released yet |
+| Self-host Docker image | 🧪 config included, not tested yet |
 
 ## Import subscriptions
 
@@ -41,6 +41,14 @@ in the browser, previewed and de-duplicated before it is saved. No account or se
 
 Read the [import guide](docs/import.md) and try [`samples/subscriptions.sample.csv`](samples/subscriptions.sample.csv).
 
+## Accounts and sync (optional)
+
+Create an account only if you want the same data on multiple devices or a server backup. The app
+still works entirely offline without one. Uploads are versioned; a stale upload returns a conflict
+instead of silently overwriting. Every upload archives the previous version, and history can be
+restored as a new version.
+
+Read the [sync guide](docs/sync.md) — includes the API, self-hosting and security notes.
 
 ## Quickstart
 
@@ -59,14 +67,15 @@ pnpm dev:web
 # http://localhost:5173
 ```
 
-The web app stores data in the browser; the API is optional and only used for future sync.
-
-Optional API:
+Optional API for accounts + sync:
 
 ```bash
 pnpm dev:server
 # http://127.0.0.1:8787/api/health
 ```
+
+The web app stores data in the browser. Without the API it is fully local; with the API you can
+register an account and press **立即同步**.
 
 ### Tests
 

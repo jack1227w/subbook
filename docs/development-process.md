@@ -4,7 +4,7 @@
 
 > Owner: solo full-stack developer (full-time, 6–8 h/day)  
 > Goal: open-source, self-hosted subscription tracker for a global audience, shipping Android first, then iOS/iPad, then desktop.  
-> Current state: **Phase A complete (2026-12-09)** — import v1 (receipt/CSV/JSON, 16 tests), local web app (CRUD, local storage, import wizard, export), domain core 44 tests, API skeleton 3 tests, CI, Docker config, docs, MIT license. Next: Phase B, accounts + sync.
+> Current state: **Phase B complete (2026-12-09)** — import v1 (16 tests), local web app, optional accounts, versioned sync, conflict handling, history restore (10 sync tests + 2 security tests + Chrome E2E), 44 core tests, CI, Docker config, docs, MIT license. Next: Phase C, mobile core.
 
 ---
 
@@ -96,7 +96,7 @@ Tasks:
 
 ---
 
-### Phase B — Accounts + sync (Week 3)
+### Phase B — Accounts + sync (Week 3) ✅ complete
 
 **Goal:** optional accounts and multi-device sync; the app still works without an account.
 
