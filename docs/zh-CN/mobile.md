@@ -28,6 +28,9 @@ Android/iOS 用 Expo SDK 58 + React Native 0.88。领域逻辑和 Web 共用，�
 Android 表单用 `softwareKeyboardLayoutMode: "resize"`。键盘弹出时，点右上角的 **保存**。
 底部重复的保存按钮已经删掉，因为红米上会被键盘挡住。
 
+输入框在 Android 上设了 `minHeight: 46`、上下 padding 0、`textAlignVertical: "center"`，
+避免 EditText 默认内边距把中文字形顶部裁掉。搜索框也固定了 36px 高度。
+
 ## 怎么跑
 
 需要：Node 24+、pnpm 11+、手机/平板装 Expo Go、手机和 Mac 在同一个 Wi-Fi。

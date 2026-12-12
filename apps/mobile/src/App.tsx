@@ -816,7 +816,14 @@ const styles = StyleSheet.create({
     marginTop: 14
   },
   searchIcon: { color: colors.faint, fontSize: 17, marginTop: -2 },
-  searchInput: { flex: 1, color: colors.ink, fontSize: 12, paddingVertical: 0 },
+  searchInput: {
+    flex: 1,
+    color: colors.ink,
+    fontSize: 12,
+    height: 36,
+    paddingVertical: 0,
+    textAlignVertical: 'center'
+  },
   list: { marginTop: 10, gap: 8 },
   card: {
     backgroundColor: colors.card,
@@ -1010,8 +1017,13 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     color: colors.ink,
     fontSize: 13,
+    minHeight: 46,
     paddingHorizontal: 11,
-    paddingVertical: 10
+    // Android's EditText adds its own vertical padding; clear it and center the
+    // text so tall Chinese glyphs are not clipped at the top.
+    paddingTop: 0,
+    paddingBottom: 0,
+    textAlignVertical: 'center'
   },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   currencyWrap: { marginTop: 7 },

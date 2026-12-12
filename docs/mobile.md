@@ -30,6 +30,9 @@ On Android the form uses `softwareKeyboardLayoutMode: "resize"`. While the keybo
 the **保存** button in the top-right corner. The duplicate bottom save button was removed because
 the keyboard could cover it on the Redmi.
 
+Form inputs use `minHeight: 46`, zero vertical padding and `textAlignVertical: "center"` on
+Android. This avoids Android's EditText default padding clipping the top of tall Chinese glyphs.
+
 ## Run it
 
 Prerequisites: Node 24+, pnpm 11+, Expo Go on the phone/tablet, and the phone on the same Wi-Fi

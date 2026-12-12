@@ -42,6 +42,9 @@ All notable changes to SubBook are documented here.
 - Android keyboard no longer covers the save action: the duplicate bottom save button was removed
   and the form now uses Android `softwareKeyboardLayoutMode: resize` plus `KeyboardAvoidingView`.
   The top-right **保存** button stays visible while typing.
+- Android TextInput vertical alignment: the form inputs now use `minHeight: 46`,
+  `paddingTop/paddingBottom: 0` and `textAlignVertical: center`, so tall Chinese glyphs are not
+  clipped at the top. The search field also gets a fixed 36 px height.
 
 ### Changed
 
