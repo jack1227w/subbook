@@ -111,8 +111,7 @@ function Main() {
   const { width } = useWindowDimensions();
   const wide = width >= 720;
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const lowerFieldY = useRef({ date: 0, notes: 0 });
-  const lowerCardY = useRef({ billing: 0, category: 0 });
+  const sectionCardY = useRef({ basic: 0, billing: 0, category: 0 });
   const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const today = useMemo(() => todayISO(), []);
@@ -155,19 +154,21 @@ function Main() {
     };
   }, []);
 
-  const revealField = (field: 'date' | 'notes') => {
-    // Measure the field's y position inside the ScrollView content, then bring
-    // it near the top so the keyboard cannot cover it. This does not rely on
-    // Android's native keyboard-scroll helper, which did not work in Expo Go.
+  const revealSection = (section: 'basic' | 'billing' | 'category') => {
+    // Scroll to the top of the card that contains the focused input, so the
+    // whole section is visible above the keyboard — not just the field.
     setTimeout(() => {
-      const cardY = field === 'notes' ? lowerCardY.current.category : lowerCardY.current.billing;
-      const fieldY = field === 'notes' ? lowerFieldY.current.notes : lowerFieldY.current.date;
-      const y = cardY + fieldY;
-      if (y > 0) {
-        scrollRef.current?.scrollTo({ y: Math.max(0, y - 12), animated: true });
-      }
+      const y = sectionCardY.current[section];
+      scrollRef.current?.scrollTo({ y: Math.max(0, y - 10), animated: true });
     }, 320);
   };
+
+  const dateShortcuts = [
+    { label: '今天', value: today },
+    { label: '下个月', value: addMonthsISO(today, 1) ?? today },
+    { label: '3 个月后', value: addMonthsISO(today, 3) ?? today },
+    { label: '明年', value: addMonthsISO(today, 12) ?? today }
+  ];
 
   const openAdd = () => {
     setEditing(null);
@@ -630,7 +631,12 @@ function Main() {
                   </View>
                 )}
 
-                <View style={styles.formCard}>
+                <View
+                  style={styles.formCard}
+                  onLayout={(event) => {
+                    sectionCardY.current.basic = event.nativeEvent.layout.y;
+                  }}
+                >
                   <Text style={styles.formSectionTitle}>基本信息</Text>
 
                   <Text style={[styles.fieldLabel, styles.fieldLabelFirst]}>名称</Text>
@@ -638,6 +644,7 @@ function Main() {
                     style={styles.input}
                     value={form.name}
                     onChangeText={(value) => setField('name', value)}
+                    onFocus={() => revealSection('basic')}
                     placeholder="比如 Netflix、iCloud+"
                     placeholderTextColor={colors.faint}
                     maxLength={40}
@@ -648,6 +655,7 @@ function Main() {
                     style={styles.input}
                     value={form.price}
                     onChangeText={(value) => setField('price', value)}
+                    onFocus={() => revealSection('basic')}
                     placeholder="0.00"
                     placeholderTextColor={colors.faint}
                     keyboardType="decimal-pad"
@@ -678,7 +686,7 @@ function Main() {
                 <View
                   style={styles.formCard}
                   onLayout={(event) => {
-                    lowerCardY.current.billing = event.nativeEvent.layout.y;
+                    sectionCardY.current.billing = event.nativeEvent.layout.y;
                   }}
                 >
                   <Text style={styles.formSectionTitle}>计费方式</Text>
@@ -705,6 +713,7 @@ function Main() {
                         style={styles.input}
                         value={form.customDays}
                         onChangeText={(value) => setField('customDays', value)}
+                        onFocus={() => revealSection('billing')}
                         placeholder="30"
                         placeholderTextColor={colors.faint}
                         keyboardType="number-pad"
@@ -712,35 +721,37 @@ function Main() {
                     </>
                   )}
 
-                  <View
-                    onLayout={(event) => {
-                      lowerFieldY.current.date = event.nativeEvent.layout.y;
-                    }}
-                  >
-                    <Text style={styles.fieldLabel}>下次续费日</Text>
-                    <View style={styles.priceRow}>
-                      <TextInput
-                        style={[styles.input, styles.dateInput]}
-                        value={form.nextDate}
-                        onChangeText={(value) => setField('nextDate', value)}
-                        onFocus={() => revealField('date')}
-                        placeholder="YYYY-MM-DD"
-                        placeholderTextColor={colors.faint}
-                      />
-                      <Pressable
-                        style={styles.quickDate}
-                        onPress={() => setField('nextDate', addMonthsISO(today, 1) ?? today)}
-                      >
-                        <Text style={styles.quickDateText}>下个月</Text>
-                      </Pressable>
-                    </View>
+                  <Text style={styles.fieldLabel}>下次续费日</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={form.nextDate}
+                    onChangeText={(value) => setField('nextDate', value)}
+                    onFocus={() => revealSection('billing')}
+                    placeholder="YYYY-MM-DD"
+                    placeholderTextColor={colors.faint}
+                  />
+                  <View style={styles.quickRow}>
+                    {dateShortcuts.map((shortcut) => {
+                      const selected = form.nextDate === shortcut.value;
+                      return (
+                        <Pressable
+                          key={shortcut.label}
+                          style={[styles.chip, styles.quickChip, selected && styles.chipActive]}
+                          onPress={() => setField('nextDate', shortcut.value)}
+                        >
+                          <Text style={[styles.chipText, selected && styles.chipTextActive]}>
+                            {shortcut.label}
+                          </Text>
+                        </Pressable>
+                      );
+                    })}
                   </View>
                 </View>
 
                 <View
                   style={styles.formCard}
                   onLayout={(event) => {
-                    lowerCardY.current.category = event.nativeEvent.layout.y;
+                    sectionCardY.current.category = event.nativeEvent.layout.y;
                   }}
                 >
                   <Text style={styles.formSectionTitle}>分类与备注</Text>
@@ -766,33 +777,27 @@ function Main() {
                     ))}
                   </View>
 
-                  <View
-                    onLayout={(event) => {
-                      lowerFieldY.current.notes = event.nativeEvent.layout.y;
-                    }}
-                  >
-                    <Text style={styles.fieldLabel}>备注（可选）</Text>
-                    <TextInput
-                      style={styles.input}
-                      value={form.notes}
-                      onChangeText={(value) => setField('notes', value)}
-                      onFocus={() => revealField('notes')}
-                      placeholder="套餐名、账号、取消方式…"
-                      placeholderTextColor={colors.faint}
-                      maxLength={500}
-                    />
-                  </View>
-                </View>
+                  <Text style={styles.fieldLabel}>备注（可选）</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={form.notes}
+                    onChangeText={(value) => setField('notes', value)}
+                    onFocus={() => revealSection('category')}
+                    placeholder="套餐名、账号、取消方式…"
+                    placeholderTextColor={colors.faint}
+                    maxLength={500}
+                  />
 
-                <View style={styles.formCard}>
-                  <View style={styles.switchRow}>
-                    <Switch
-                      value={form.paused}
-                      onValueChange={(value) => setField('paused', value)}
-                      trackColor={{ false: colors.lineStrong, true: colors.accent }}
-                      thumbColor="#FFFFFF"
-                    />
-                    <Text style={styles.switchLabel}>暂停这个订阅（不计入支出）</Text>
+                  <View style={styles.switchRowInCard}>
+                    <View style={styles.switchRow}>
+                      <Switch
+                        value={form.paused}
+                        onValueChange={(value) => setField('paused', value)}
+                        trackColor={{ false: colors.lineStrong, true: colors.accent }}
+                        thumbColor="#FFFFFF"
+                      />
+                      <Text style={styles.switchLabel}>暂停这个订阅（不计入支出）</Text>
+                    </View>
                   </View>
                 </View>
 
@@ -1143,6 +1148,9 @@ const styles = StyleSheet.create({
     marginRight: 0,
     marginBottom: 0
   },
+  quickRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 7 },
+  quickChip: { marginRight: 0, marginBottom: 0 },
+  switchRowInCard: { borderTopWidth: 1, borderTopColor: colors.line, marginTop: 12, paddingTop: 10 },
   quickDate: {
     borderWidth: 1,
     borderColor: colors.line,

@@ -26,9 +26,11 @@ Not in this phase: mobile import, account/sync UI, local notifications. Those ar
 
 ## Form layout
 
-The add/edit sheet is grouped into basic information, billing and category/notes cards. Currency
-and category choices use a four-column grid. The form does not focus a field automatically, so the
-whole layout is visible before the keyboard opens.
+The add/edit sheet has exactly three cards: basic information, billing, and category/notes (the
+pause switch lives in the third card). Currency and category choices use a four-column grid. The
+renewal date has 今天 / 下个月 / 3 个月后 / 明年 shortcuts, with the matching value highlighted.
+The form does not focus a field automatically, so the whole layout is visible before the keyboard
+opens.
 
 ## Keyboard behaviour
 
@@ -40,10 +42,10 @@ Form inputs use `minHeight: 46`, zero vertical padding and `textAlignVertical: "
 Android. This avoids Android's EditText default padding clipping the top of tall Chinese glyphs.
 
 When the keyboard opens, the form adds bottom padding equal to the keyboard height. The
-renewal-date and notes wrappers report their `onLayout` y position; focusing either one scrolls to
-that measured position so the field sits near the top, above the keyboard. It does not rely on
-Android's native keyboard-scroll helper (which did not work in Expo Go) nor jump to the form bottom.
-The top-right **保存** stays fixed.
+each of the three cards reports its `onLayout` y position. Focusing any input in a card scrolls to
+that card's top, not merely the input, so the entire section stays visible above the keyboard. It
+does not rely on Android's native keyboard-scroll helper (which did not work in Expo Go) nor jump
+to the form bottom. The top-right **保存** stays fixed.
 
 ## Run it
 

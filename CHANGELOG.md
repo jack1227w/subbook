@@ -51,10 +51,12 @@ All notable changes to SubBook are documented here.
 
 ### Changed
 
-- Mobile add/edit form: grouped into **基本信息 / 计费方式 / 分类与备注** cards, 4-column
-  currency/category grids, lighter inputs, no automatic keyboard on open.
-- The measured keyboard scroll now adds each card's offset, so it still lands on the field after
-  the form was regrouped into cards.
+- Mobile add/edit form: exactly three cards — **基本信息 / 计费方式 / 分类与备注** — with 4-column
+  currency/category grids, lighter inputs and no automatic keyboard on open. The pause switch is
+  part of the third card.
+- Renewal date shortcuts: **今天 / 下个月 / 3 个月后 / 明年**; the matching value is highlighted.
+- Focused inputs scroll to the **top of their whole section** (card), not just the input, so the
+  section header and all its controls stay visible above the keyboard.
 - Web UI is now the working local-first app instead of a static preview.
 - README/status updated from Week 1 foundation to Phase C.
 - Architecture/data-flow docs reflect the implemented sync/mobile path.
