@@ -33,6 +33,9 @@ the keyboard could cover it on the Redmi.
 Form inputs use `minHeight: 46`, zero vertical padding and `textAlignVertical: "center"` on
 Android. This avoids Android's EditText default padding clipping the top of tall Chinese glyphs.
 
+When the keyboard opens, the form adds bottom padding equal to the keyboard height. Focusing the
+renewal-date or notes field scrolls it above the keyboard; the top-right **保存** stays fixed.
+
 ## Run it
 
 Prerequisites: Node 24+, pnpm 11+, Expo Go on the phone/tablet, and the phone on the same Wi-Fi

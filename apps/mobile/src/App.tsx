@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
-  KeyboardAvoidingView,
+  Keyboard,
   Modal,
   Platform,
   Pressable,
@@ -12,7 +12,8 @@ import {
   Text,
   TextInput,
   View,
-  useWindowDimensions
+  useWindowDimensions,
+  type ScrollViewInstance
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -109,6 +110,8 @@ function Main() {
   const [notice, setNotice] = useState('');
   const { width } = useWindowDimensions();
   const wide = width >= 720;
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const today = useMemo(() => todayISO(), []);
   const summary = useMemo(() => totals(state.subscriptions, state.currencies, today), [state, today]);
@@ -138,6 +141,23 @@ function Main() {
     const timer = setTimeout(() => setNotice(''), 2800);
     return () => clearTimeout(timer);
   }, [notice]);
+
+  useEffect(() => {
+    const show = Keyboard.addListener('keyboardDidShow', (event) => {
+      setKeyboardHeight(event.endCoordinates.height);
+    });
+    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+
+  const revealLowerFields = () => {
+    // Wait for the keyboard padding to be applied, then bring the date/notes
+    // fields above the keyboard.
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 280);
+  };
 
   const openAdd = () => {
     setEditing(null);
@@ -570,10 +590,7 @@ function Main() {
           onRequestClose={closeForm}
         >
           <SafeAreaView style={styles.modalSafe} edges={['top', 'bottom']}>
-            <KeyboardAvoidingView
-              style={styles.modalFlex}
-              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            >
+            <View style={styles.modalFlex}>
               <View style={styles.modalHeader}>
                 <Pressable onPress={closeForm} hitSlop={8}>
                   <Text style={styles.modalCancel}>取消</Text>
@@ -585,7 +602,11 @@ function Main() {
               </View>
 
               <ScrollView
-                contentContainerStyle={styles.modalScroll}
+                ref={scrollRef}
+                contentContainerStyle={[
+                  styles.modalScroll,
+                  keyboardHeight > 0 && { paddingBottom: keyboardHeight + 24 }
+                ]}
                 keyboardShouldPersistTaps="handled"
                 keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
               >
@@ -670,6 +691,7 @@ function Main() {
                     style={[styles.input, styles.dateInput]}
                     value={form.nextDate}
                     onChangeText={(value) => setField('nextDate', value)}
+                    onFocus={revealLowerFields}
                     placeholder="YYYY-MM-DD"
                     placeholderTextColor={colors.faint}
                   />
@@ -701,6 +723,7 @@ function Main() {
                   style={styles.input}
                   value={form.notes}
                   onChangeText={(value) => setField('notes', value)}
+                  onFocus={revealLowerFields}
                   placeholder="套餐名、账号、取消方式…"
                   placeholderTextColor={colors.faint}
                   maxLength={500}
@@ -718,7 +741,7 @@ function Main() {
 
                 <Text style={styles.saveHint}>改完点右上角「保存」</Text>
               </ScrollView>
-            </KeyboardAvoidingView>
+            </View>
           </SafeAreaView>
         </Modal>
       </View>

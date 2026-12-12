@@ -31,6 +31,9 @@ Android 表单用 `softwareKeyboardLayoutMode: "resize"`。键盘弹出时，点
 输入框在 Android 上设了 `minHeight: 46`、上下 padding 0、`textAlignVertical: "center"`，
 避免 EditText 默认内边距把中文字形顶部裁掉。搜索框也固定了 36px 高度。
 
+键盘弹出时，表单会加与键盘等高的底部留白；点下次续费日或备注时，会自动把字段滚到键盘上方，
+右上角「保存」固定不动。
+
 ## 怎么跑
 
 需要：Node 24+、pnpm 11+、手机/平板装 Expo Go、手机和 Mac 在同一个 Wi-Fi。
