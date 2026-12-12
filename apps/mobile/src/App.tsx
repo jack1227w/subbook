@@ -8,12 +8,14 @@ import {
   ScrollView,
   Share,
   StyleSheet,
+  findNodeHandle,
   Switch,
   Text,
   TextInput,
   View,
   useWindowDimensions,
-  type ScrollViewInstance
+  type ScrollViewInstance,
+  type TextInputInstance
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -111,6 +113,8 @@ function Main() {
   const { width } = useWindowDimensions();
   const wide = width >= 720;
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const dateRef = useRef<TextInputInstance>(null);
+  const notesRef = useRef<TextInputInstance>(null);
   const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const today = useMemo(() => todayISO(), []);
@@ -153,10 +157,15 @@ function Main() {
     };
   }, []);
 
-  const revealLowerFields = () => {
-    // Wait for the keyboard padding to be applied, then bring the date/notes
-    // fields above the keyboard.
-    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 280);
+  const revealField = (ref: { current: TextInputInstance | null }) => {
+    // Wait for the keyboard padding to settle, then scroll this exact input
+    // above the keyboard instead of jumping to the bottom of the form.
+    setTimeout(() => {
+      const node = ref.current ? findNodeHandle(ref.current) : null;
+      if (node) {
+        scrollRef.current?.scrollResponderScrollNativeHandleToKeyboard(node, 24, true);
+      }
+    }, 300);
   };
 
   const openAdd = () => {
@@ -688,10 +697,11 @@ function Main() {
                 <Text style={styles.fieldLabel}>下次续费日</Text>
                 <View style={styles.priceRow}>
                   <TextInput
+                    ref={dateRef}
                     style={[styles.input, styles.dateInput]}
                     value={form.nextDate}
                     onChangeText={(value) => setField('nextDate', value)}
-                    onFocus={revealLowerFields}
+                    onFocus={() => revealField(dateRef)}
                     placeholder="YYYY-MM-DD"
                     placeholderTextColor={colors.faint}
                   />
@@ -720,10 +730,11 @@ function Main() {
 
                 <Text style={styles.fieldLabel}>备注（可选）</Text>
                 <TextInput
+                  ref={notesRef}
                   style={styles.input}
                   value={form.notes}
                   onChangeText={(value) => setField('notes', value)}
-                  onFocus={revealLowerFields}
+                  onFocus={() => revealField(notesRef)}
                   placeholder="套餐名、账号、取消方式…"
                   placeholderTextColor={colors.faint}
                   maxLength={500}

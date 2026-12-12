@@ -34,7 +34,8 @@ Form inputs use `minHeight: 46`, zero vertical padding and `textAlignVertical: "
 Android. This avoids Android's EditText default padding clipping the top of tall Chinese glyphs.
 
 When the keyboard opens, the form adds bottom padding equal to the keyboard height. Focusing the
-renewal-date or notes field scrolls it above the keyboard; the top-right **保存** stays fixed.
+renewal-date or notes field scrolls that exact input above the keyboard (not to the bottom of the
+form); the top-right **保存** stays fixed.
 
 ## Run it
 

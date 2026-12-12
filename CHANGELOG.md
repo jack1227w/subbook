@@ -44,7 +44,8 @@ All notable changes to SubBook are documented here.
 - Android TextInput vertical alignment: form inputs use `minHeight: 46`, zero vertical padding and
   `textAlignVertical: center`, so tall Chinese glyphs are not clipped. The search field is 36 px.
 - Lower fields no longer stay under the keyboard: the form tracks keyboard height, adds that much
-  bottom padding to the scroll content, and scrolls the renewal-date/notes fields into view on focus.
+  bottom padding to the scroll content, and scrolls the focused renewal-date/notes input exactly
+  above the keyboard via `scrollResponderScrollNativeHandleToKeyboard` (not a jump to the bottom).
   Root config uses `softwareKeyboardLayoutMode: "resize"` for native builds.
 
 ### Changed
