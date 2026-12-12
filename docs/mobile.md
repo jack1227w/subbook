@@ -33,9 +33,11 @@ the keyboard could cover it on the Redmi.
 Form inputs use `minHeight: 46`, zero vertical padding and `textAlignVertical: "center"` on
 Android. This avoids Android's EditText default padding clipping the top of tall Chinese glyphs.
 
-When the keyboard opens, the form adds bottom padding equal to the keyboard height. Focusing the
-renewal-date or notes field scrolls that exact input above the keyboard (not to the bottom of the
-form); the top-right **保存** stays fixed.
+When the keyboard opens, the form adds bottom padding equal to the keyboard height. The
+renewal-date and notes wrappers report their `onLayout` y position; focusing either one scrolls to
+that measured position so the field sits near the top, above the keyboard. It does not rely on
+Android's native keyboard-scroll helper (which did not work in Expo Go) nor jump to the form bottom.
+The top-right **保存** stays fixed.
 
 ## Run it
 

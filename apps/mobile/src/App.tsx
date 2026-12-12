@@ -8,14 +8,12 @@ import {
   ScrollView,
   Share,
   StyleSheet,
-  findNodeHandle,
   Switch,
   Text,
   TextInput,
   View,
   useWindowDimensions,
-  type ScrollViewInstance,
-  type TextInputInstance
+  type ScrollViewInstance
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -113,8 +111,7 @@ function Main() {
   const { width } = useWindowDimensions();
   const wide = width >= 720;
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const dateRef = useRef<TextInputInstance>(null);
-  const notesRef = useRef<TextInputInstance>(null);
+  const lowerFieldY = useRef({ date: 0, notes: 0 });
   const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const today = useMemo(() => todayISO(), []);
@@ -157,15 +154,16 @@ function Main() {
     };
   }, []);
 
-  const revealField = (ref: { current: TextInputInstance | null }) => {
-    // Wait for the keyboard padding to settle, then scroll this exact input
-    // above the keyboard instead of jumping to the bottom of the form.
+  const revealField = (field: 'date' | 'notes') => {
+    // Measure the field's y position inside the ScrollView content, then bring
+    // it near the top so the keyboard cannot cover it. This does not rely on
+    // Android's native keyboard-scroll helper, which did not work in Expo Go.
     setTimeout(() => {
-      const node = ref.current ? findNodeHandle(ref.current) : null;
-      if (node) {
-        scrollRef.current?.scrollResponderScrollNativeHandleToKeyboard(node, 24, true);
+      const y = field === 'notes' ? lowerFieldY.current.notes : lowerFieldY.current.date;
+      if (y > 0) {
+        scrollRef.current?.scrollTo({ y: Math.max(0, y - 12), animated: true });
       }
-    }, 300);
+    }, 320);
   };
 
   const openAdd = () => {
@@ -694,23 +692,28 @@ function Main() {
                   </>
                 )}
 
-                <Text style={styles.fieldLabel}>下次续费日</Text>
-                <View style={styles.priceRow}>
-                  <TextInput
-                    ref={dateRef}
-                    style={[styles.input, styles.dateInput]}
-                    value={form.nextDate}
-                    onChangeText={(value) => setField('nextDate', value)}
-                    onFocus={() => revealField(dateRef)}
-                    placeholder="YYYY-MM-DD"
-                    placeholderTextColor={colors.faint}
-                  />
-                  <Pressable
-                    style={styles.quickDate}
-                    onPress={() => setField('nextDate', addMonthsISO(today, 1) ?? today)}
-                  >
-                    <Text style={styles.quickDateText}>下个月</Text>
-                  </Pressable>
+                <View
+                  onLayout={(event) => {
+                    lowerFieldY.current.date = event.nativeEvent.layout.y;
+                  }}
+                >
+                  <Text style={styles.fieldLabel}>下次续费日</Text>
+                  <View style={styles.priceRow}>
+                    <TextInput
+                      style={[styles.input, styles.dateInput]}
+                      value={form.nextDate}
+                      onChangeText={(value) => setField('nextDate', value)}
+                      onFocus={() => revealField('date')}
+                      placeholder="YYYY-MM-DD"
+                      placeholderTextColor={colors.faint}
+                    />
+                    <Pressable
+                      style={styles.quickDate}
+                      onPress={() => setField('nextDate', addMonthsISO(today, 1) ?? today)}
+                    >
+                      <Text style={styles.quickDateText}>下个月</Text>
+                    </Pressable>
+                  </View>
                 </View>
 
                 <Text style={styles.fieldLabel}>分类</Text>
@@ -728,17 +731,22 @@ function Main() {
                   ))}
                 </View>
 
-                <Text style={styles.fieldLabel}>备注（可选）</Text>
-                <TextInput
-                  ref={notesRef}
-                  style={styles.input}
-                  value={form.notes}
-                  onChangeText={(value) => setField('notes', value)}
-                  onFocus={() => revealField(notesRef)}
-                  placeholder="套餐名、账号、取消方式…"
-                  placeholderTextColor={colors.faint}
-                  maxLength={500}
-                />
+                <View
+                  onLayout={(event) => {
+                    lowerFieldY.current.notes = event.nativeEvent.layout.y;
+                  }}
+                >
+                  <Text style={styles.fieldLabel}>备注（可选）</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={form.notes}
+                    onChangeText={(value) => setField('notes', value)}
+                    onFocus={() => revealField('notes')}
+                    placeholder="套餐名、账号、取消方式…"
+                    placeholderTextColor={colors.faint}
+                    maxLength={500}
+                  />
+                </View>
 
                 <View style={styles.switchRow}>
                   <Switch
