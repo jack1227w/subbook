@@ -51,6 +51,10 @@ All notable changes to SubBook are documented here.
 
 ### Changed
 
+- Mobile add/edit form: grouped into **基本信息 / 计费方式 / 分类与备注** cards, 4-column
+  currency/category grids, lighter inputs, no automatic keyboard on open.
+- The measured keyboard scroll now adds each card's offset, so it still lands on the field after
+  the form was regrouped into cards.
 - Web UI is now the working local-first app instead of a static preview.
 - README/status updated from Week 1 foundation to Phase C.
 - Architecture/data-flow docs reflect the implemented sync/mobile path.

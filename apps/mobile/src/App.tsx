@@ -112,6 +112,7 @@ function Main() {
   const wide = width >= 720;
   const scrollRef = useRef<ScrollViewInstance>(null);
   const lowerFieldY = useRef({ date: 0, notes: 0 });
+  const lowerCardY = useRef({ billing: 0, category: 0 });
   const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const today = useMemo(() => todayISO(), []);
@@ -159,7 +160,9 @@ function Main() {
     // it near the top so the keyboard cannot cover it. This does not rely on
     // Android's native keyboard-scroll helper, which did not work in Expo Go.
     setTimeout(() => {
-      const y = field === 'notes' ? lowerFieldY.current.notes : lowerFieldY.current.date;
+      const cardY = field === 'notes' ? lowerCardY.current.category : lowerCardY.current.billing;
+      const fieldY = field === 'notes' ? lowerFieldY.current.notes : lowerFieldY.current.date;
+      const y = cardY + fieldY;
       if (y > 0) {
         scrollRef.current?.scrollTo({ y: Math.max(0, y - 12), animated: true });
       }
@@ -627,135 +630,170 @@ function Main() {
                   </View>
                 )}
 
-                <Text style={styles.fieldLabel}>名称</Text>
-                <TextInput
-                  style={styles.input}
-                  value={form.name}
-                  onChangeText={(value) => setField('name', value)}
-                  placeholder="比如 Netflix、iCloud+"
-                  placeholderTextColor={colors.faint}
-                  autoFocus
-                  maxLength={40}
-                />
+                <View style={styles.formCard}>
+                  <Text style={styles.formSectionTitle}>基本信息</Text>
 
-                <Text style={styles.fieldLabel}>价格</Text>
-                <TextInput
-                  style={styles.input}
-                  value={form.price}
-                  onChangeText={(value) => setField('price', value)}
-                  placeholder="0.00"
-                  placeholderTextColor={colors.faint}
-                  keyboardType="decimal-pad"
-                />
-                <View style={[styles.wrap, styles.currencyWrap]}>
-                  {state.currencies.map((currency) => (
-                    <Pressable
-                      key={currency.code}
-                      style={[styles.chip, form.currency === currency.code && styles.chipActive]}
-                      onPress={() => setField('currency', currency.code)}
-                    >
-                      <Text
-                        style={[styles.chipText, form.currency === currency.code && styles.chipTextActive]}
+                  <Text style={[styles.fieldLabel, styles.fieldLabelFirst]}>名称</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={form.name}
+                    onChangeText={(value) => setField('name', value)}
+                    placeholder="比如 Netflix、iCloud+"
+                    placeholderTextColor={colors.faint}
+                    maxLength={40}
+                  />
+
+                  <Text style={styles.fieldLabel}>价格</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={form.price}
+                    onChangeText={(value) => setField('price', value)}
+                    placeholder="0.00"
+                    placeholderTextColor={colors.faint}
+                    keyboardType="decimal-pad"
+                  />
+
+                  <Text style={styles.fieldLabel}>币种</Text>
+                  <View style={[styles.wrap, styles.optionGrid]}>
+                    {state.currencies.map((currency) => (
+                      <Pressable
+                        key={currency.code}
+                        style={[
+                          styles.chip,
+                          styles.gridChip,
+                          form.currency === currency.code && styles.chipActive
+                        ]}
+                        onPress={() => setField('currency', currency.code)}
                       >
-                        {currency.code}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-
-                <Text style={styles.fieldLabel}>续费周期</Text>
-                <View style={styles.wrap}>
-                  {CYCLES.map((cycle) => (
-                    <Pressable
-                      key={cycle.id}
-                      style={[styles.chip, form.cycle === cycle.id && styles.chipActive]}
-                      onPress={() => setField('cycle', cycle.id)}
-                    >
-                      <Text style={[styles.chipText, form.cycle === cycle.id && styles.chipTextActive]}>
-                        {cycle.label}
-                      </Text>
-                    </Pressable>
-                  ))}
-                </View>
-
-                {form.cycle === 'custom' && (
-                  <>
-                    <Text style={styles.fieldLabel}>每隔多少天</Text>
-                    <TextInput
-                      style={styles.input}
-                      value={form.customDays}
-                      onChangeText={(value) => setField('customDays', value)}
-                      placeholder="30"
-                      placeholderTextColor={colors.faint}
-                      keyboardType="number-pad"
-                    />
-                  </>
-                )}
-
-                <View
-                  onLayout={(event) => {
-                    lowerFieldY.current.date = event.nativeEvent.layout.y;
-                  }}
-                >
-                  <Text style={styles.fieldLabel}>下次续费日</Text>
-                  <View style={styles.priceRow}>
-                    <TextInput
-                      style={[styles.input, styles.dateInput]}
-                      value={form.nextDate}
-                      onChangeText={(value) => setField('nextDate', value)}
-                      onFocus={() => revealField('date')}
-                      placeholder="YYYY-MM-DD"
-                      placeholderTextColor={colors.faint}
-                    />
-                    <Pressable
-                      style={styles.quickDate}
-                      onPress={() => setField('nextDate', addMonthsISO(today, 1) ?? today)}
-                    >
-                      <Text style={styles.quickDateText}>下个月</Text>
-                    </Pressable>
+                        <Text
+                          style={[styles.chipText, form.currency === currency.code && styles.chipTextActive]}
+                        >
+                          {currency.code}
+                        </Text>
+                      </Pressable>
+                    ))}
                   </View>
                 </View>
 
-                <Text style={styles.fieldLabel}>分类</Text>
-                <View style={styles.wrap}>
-                  {CATEGORIES.map((category) => (
-                    <Pressable
-                      key={category.id}
-                      style={[styles.chip, form.category === category.id && styles.chipActive]}
-                      onPress={() => setField('category', category.id)}
-                    >
-                      <Text style={[styles.chipText, form.category === category.id && styles.chipTextActive]}>
-                        {category.name}
-                      </Text>
-                    </Pressable>
-                  ))}
+                <View
+                  style={styles.formCard}
+                  onLayout={(event) => {
+                    lowerCardY.current.billing = event.nativeEvent.layout.y;
+                  }}
+                >
+                  <Text style={styles.formSectionTitle}>计费方式</Text>
+
+                  <Text style={[styles.fieldLabel, styles.fieldLabelFirst]}>续费周期</Text>
+                  <View style={styles.wrap}>
+                    {CYCLES.map((cycle) => (
+                      <Pressable
+                        key={cycle.id}
+                        style={[styles.chip, form.cycle === cycle.id && styles.chipActive]}
+                        onPress={() => setField('cycle', cycle.id)}
+                      >
+                        <Text style={[styles.chipText, form.cycle === cycle.id && styles.chipTextActive]}>
+                          {cycle.label}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </View>
+
+                  {form.cycle === 'custom' && (
+                    <>
+                      <Text style={styles.fieldLabel}>每隔多少天</Text>
+                      <TextInput
+                        style={styles.input}
+                        value={form.customDays}
+                        onChangeText={(value) => setField('customDays', value)}
+                        placeholder="30"
+                        placeholderTextColor={colors.faint}
+                        keyboardType="number-pad"
+                      />
+                    </>
+                  )}
+
+                  <View
+                    onLayout={(event) => {
+                      lowerFieldY.current.date = event.nativeEvent.layout.y;
+                    }}
+                  >
+                    <Text style={styles.fieldLabel}>下次续费日</Text>
+                    <View style={styles.priceRow}>
+                      <TextInput
+                        style={[styles.input, styles.dateInput]}
+                        value={form.nextDate}
+                        onChangeText={(value) => setField('nextDate', value)}
+                        onFocus={() => revealField('date')}
+                        placeholder="YYYY-MM-DD"
+                        placeholderTextColor={colors.faint}
+                      />
+                      <Pressable
+                        style={styles.quickDate}
+                        onPress={() => setField('nextDate', addMonthsISO(today, 1) ?? today)}
+                      >
+                        <Text style={styles.quickDateText}>下个月</Text>
+                      </Pressable>
+                    </View>
+                  </View>
                 </View>
 
                 <View
+                  style={styles.formCard}
                   onLayout={(event) => {
-                    lowerFieldY.current.notes = event.nativeEvent.layout.y;
+                    lowerCardY.current.category = event.nativeEvent.layout.y;
                   }}
                 >
-                  <Text style={styles.fieldLabel}>备注（可选）</Text>
-                  <TextInput
-                    style={styles.input}
-                    value={form.notes}
-                    onChangeText={(value) => setField('notes', value)}
-                    onFocus={() => revealField('notes')}
-                    placeholder="套餐名、账号、取消方式…"
-                    placeholderTextColor={colors.faint}
-                    maxLength={500}
-                  />
+                  <Text style={styles.formSectionTitle}>分类与备注</Text>
+
+                  <Text style={[styles.fieldLabel, styles.fieldLabelFirst]}>分类</Text>
+                  <View style={[styles.wrap, styles.optionGrid]}>
+                    {CATEGORIES.map((category) => (
+                      <Pressable
+                        key={category.id}
+                        style={[
+                          styles.chip,
+                          styles.gridChip,
+                          form.category === category.id && styles.chipActive
+                        ]}
+                        onPress={() => setField('category', category.id)}
+                      >
+                        <Text
+                          style={[styles.chipText, form.category === category.id && styles.chipTextActive]}
+                        >
+                          {category.name}
+                        </Text>
+                      </Pressable>
+                    ))}
+                  </View>
+
+                  <View
+                    onLayout={(event) => {
+                      lowerFieldY.current.notes = event.nativeEvent.layout.y;
+                    }}
+                  >
+                    <Text style={styles.fieldLabel}>备注（可选）</Text>
+                    <TextInput
+                      style={styles.input}
+                      value={form.notes}
+                      onChangeText={(value) => setField('notes', value)}
+                      onFocus={() => revealField('notes')}
+                      placeholder="套餐名、账号、取消方式…"
+                      placeholderTextColor={colors.faint}
+                      maxLength={500}
+                    />
+                  </View>
                 </View>
 
-                <View style={styles.switchRow}>
-                  <Switch
-                    value={form.paused}
-                    onValueChange={(value) => setField('paused', value)}
-                    trackColor={{ false: colors.lineStrong, true: colors.accent }}
-                    thumbColor="#FFFFFF"
-                  />
-                  <Text style={styles.switchLabel}>暂停这个订阅（不计入支出）</Text>
+                <View style={styles.formCard}>
+                  <View style={styles.switchRow}>
+                    <Switch
+                      value={form.paused}
+                      onValueChange={(value) => setField('paused', value)}
+                      trackColor={{ false: colors.lineStrong, true: colors.accent }}
+                      thumbColor="#FFFFFF"
+                    />
+                    <Text style={styles.switchLabel}>暂停这个订阅（不计入支出）</Text>
+                  </View>
                 </View>
 
                 <Text style={styles.saveHint}>改完点右上角「保存」</Text>
@@ -1048,14 +1086,26 @@ const styles = StyleSheet.create({
   modalCancel: { color: colors.muted, fontSize: 12 },
   modalTitle: { color: colors.ink, fontSize: 15, fontWeight: '600' },
   modalSave: { color: colors.accent, fontSize: 12, fontWeight: '600' },
-  modalScroll: { padding: 18, paddingBottom: 36 },
+  modalScroll: { padding: 16, paddingBottom: 32 },
   errorBox: { backgroundColor: colors.dangerSoft, borderRadius: 9, padding: 10, marginBottom: 10 },
   errorText: { color: colors.danger, fontSize: 10.5, lineHeight: 16 },
-  fieldLabel: { color: colors.ink2, fontSize: 11, fontWeight: '600', marginTop: 13, marginBottom: 5 },
+  fieldLabel: { color: colors.ink2, fontSize: 10.5, fontWeight: '600', marginTop: 11, marginBottom: 4 },
+  fieldLabelFirst: { marginTop: 6 },
+  formCard: {
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 14,
+    paddingHorizontal: 13,
+    paddingTop: 12,
+    paddingBottom: 10,
+    marginTop: 10
+  },
+  formSectionTitle: { color: colors.ink, fontSize: 11.5, fontWeight: '700', letterSpacing: 0.1 },
   input: {
     borderWidth: 1,
     borderColor: colors.lineStrong,
-    backgroundColor: colors.card,
+    backgroundColor: colors.soft,
     borderRadius: 9,
     color: colors.ink,
     fontSize: 13,
@@ -1075,7 +1125,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.chip,
     borderWidth: 1,
     borderColor: colors.line,
-    backgroundColor: colors.card,
+    backgroundColor: colors.soft,
     paddingHorizontal: 9,
     paddingVertical: 6,
     marginRight: 5,
@@ -1085,6 +1135,14 @@ const styles = StyleSheet.create({
   chipText: { color: colors.muted, fontSize: 10.5 },
   chipTextActive: { color: '#FFFFFF', fontWeight: '600' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap' },
+  optionGrid: { gap: 6 },
+  gridChip: {
+    flexBasis: '23%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 0,
+    marginBottom: 0
+  },
   quickDate: {
     borderWidth: 1,
     borderColor: colors.line,
@@ -1094,7 +1152,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center'
   },
   quickDateText: { color: colors.accent, fontSize: 10.5, fontWeight: '600' },
-  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 18 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 0, paddingVertical: 2 },
   switchLabel: { color: colors.ink2, fontSize: 11, flex: 1 },
   saveHint: { color: colors.faint, fontSize: 9.5, textAlign: 'center', marginTop: 18 }
 });

@@ -24,6 +24,12 @@ core as the web app and stores data locally in SQLite. No account or server is r
 
 Not in this phase: mobile import, account/sync UI, local notifications. Those are Phase D.
 
+## Form layout
+
+The add/edit sheet is grouped into basic information, billing and category/notes cards. Currency
+and category choices use a four-column grid. The form does not focus a field automatically, so the
+whole layout is visible before the keyboard opens.
+
 ## Keyboard behaviour
 
 On Android the form uses `softwareKeyboardLayoutMode: "resize"`. While the keyboard is open, use
