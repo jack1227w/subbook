@@ -6,8 +6,8 @@ No ads. No data selling. Accounts are optional. Self-host it, or use it offline 
 
 > [中文 README](README.zh-CN.md) · [中文开发文档](docs/zh-CN/README.md)
 
-> Status: **Phase B — optional accounts + sync.** Import v1, local web app, accounts, versioned
-> sync, conflict handling and history restore are in place. Mobile is next. Early public build.
+> Status: **Phase C — mobile core.** The Expo app now has subscription CRUD, stats, local SQLite
+> and a tablet layout. Real-device smoke testing on the Redmi/iPad is the remaining gate. Early public build.
 
 ![SubBook web app](docs/screenshot-app.png)
 
@@ -30,9 +30,11 @@ Most trackers are mobile-only, US-bank-first, or closed source. SubBook aims to 
 | Web app: local CRUD, local storage, import wizard, JSON/CSV export | ✅ Chrome end-to-end verified |
 | Accounts + versioned sync, conflict handling, history restore | ✅ 10 sync tests + Chrome E2E |
 | Fastify API with SQLite, health check and self-host config | ✅ 15 tests |
-| Android / iOS app | ⏳ Phase C, Week 4 |
+| Android / iOS app (Expo): CRUD, stats, SQLite, offline | 🧪 built; Redmi/iPad smoke test pending |
 | Local renewal notifications | ⏳ Phase D, Week 5 |
 | Self-host Docker image | 🧪 config included, not tested yet |
+
+All automated tests: **75** (44 domain + 16 importers + 15 server).
 
 ## Import subscriptions
 
@@ -49,6 +51,23 @@ instead of silently overwriting. Every upload archives the previous version, and
 restored as a new version.
 
 Read the [sync guide](docs/sync.md) — includes the API, self-hosting and security notes.
+
+## Mobile app (Phase C)
+
+The Expo app reuses the same domain core and stores data in SQLite. It has subscription CRUD,
+search, stats, a settings tab, and a centered tablet layout. Import, sync UI and notifications
+land in Phase D.
+
+![SubBook mobile](docs/screenshot-mobile.png)
+
+Run it with Expo Go on the Redmi/iPad:
+
+```bash
+pnpm dev:mobile
+# scan the QR code with Expo Go
+```
+
+Read the [mobile guide](docs/mobile.md) for the device checklist and troubleshooting.
 
 ## Quickstart
 
@@ -76,6 +95,13 @@ pnpm dev:server
 
 The web app stores data in the browser. Without the API it is fully local; with the API you can
 register an account and press **立即同步**.
+
+Mobile app (Expo Go):
+
+```bash
+pnpm dev:mobile
+# QR code opens the app on the Redmi/iPad
+```
 
 ### Tests
 

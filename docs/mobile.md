@@ -1,0 +1,84 @@
+# Mobile app (Expo) — Phase C
+
+The Android/iOS app is built with Expo SDK 58 and React Native 0.88. It reuses the same domain
+core as the web app and stores data locally in SQLite. No account or server is required.
+
+![SubBook mobile](screenshot-mobile.png)
+
+| Phone | iPad |
+|---|---|
+| ![Subscriptions](screenshot-mobile.png) | ![iPad layout](screenshot-mobile-ipad.png) |
+
+![Add subscription form](screenshot-mobile-form.png)
+
+## What works
+
+- Subscription list with search
+- Monthly/yearly totals and 7-day renewal count
+- Add, edit, delete, pause/resume
+- Stats tab: category breakdown and 6-month projection
+- Settings: local data info, JSON backup via the system share sheet, clear local data
+- Safe-area layout for notch phones and iPad; content is centered at ≤ 760 px on tablets
+- SQLite persistence on native (`expo-sqlite`); a browser `localStorage` fallback is used only for
+  the web preview
+
+Not in this phase: mobile import, account/sync UI, local notifications. Those are Phase D.
+
+## Run it
+
+Prerequisites: Node 24+, pnpm 11+, Expo Go on the phone/tablet, and the phone on the same Wi-Fi
+as the Mac.
+
+```bash
+cd /Users/jack/Desktop/项目/subbook
+corepack enable
+corepack prepare pnpm@11.28.5 --activate
+pnpm install
+pnpm dev:mobile
+```
+
+The terminal prints a QR code.
+
+- **Android (Redmi)**: install **Expo Go** from <https://expo.dev/go> (or the Play Store where
+  available), open it, choose “Scan QR code”.
+- **iPad**: install **Expo Go** from the App Store, then scan the QR code with the Camera app.
+
+The app opens inside Expo Go. No Xcode or Android SDK is needed for this phase.
+
+If the QR opens but the bundle does not load:
+
+1. Confirm Mac and phone are on the same Wi-Fi (guest networks often block device-to-device).
+2. Allow incoming connections for Node in the macOS firewall prompt.
+3. Try `pnpm --filter @subbook/mobile exec expo start --lan`.
+4. Turn off VPN on the phone while testing.
+
+## Acceptance checklist (Redmi + iPad)
+
+- [ ] App opens in Expo Go
+- [ ] Add 10 subscriptions
+- [ ] Edit a name/price/date, save, reopen
+- [ ] Pause and resume; total changes
+- [ ] Delete one; list updates
+- [ ] Kill Expo Go completely, reopen: data still there
+- [ ] Airplane mode: app still opens, adds, edits, deletes
+- [ ] Search by name/category/notes
+- [ ] Stats tab shows categories and 6 months
+- [ ] Keyboard does not cover the save button
+- [ ] Font size enlarged in system settings: layout does not break
+- [ ] iPad: content is centered, not stretched edge-to-edge
+- [ ] iPad rotation/multitasking: no crash
+
+## Technical notes
+
+- Expo SDK 58.1.3, React Native 0.88.2, React 19.3.0.
+- `expo-sqlite` opens `subbook.db`; one row stores the whole document as JSON.
+- `db.ts` is native SQLite; `db.web.ts` is the browser-only preview fallback.
+- The root uses a hoisted pnpm node_modules layout (`node.link` config in `.npmrc`) because
+  Metro/React Native do not resolve pnpm's symlinked layout reliably.
+- The app is wrapped in `SafeAreaProvider`; the tablet layout is capped at 760 px.
+- Android JS bundle: `expo export --platform android` succeeds. Native APK/AAB builds need
+  Android SDK/Java and are deferred to Phase E.
+
+## Next
+
+Phase D: local renewal notifications, paste/CSV import on the phone, optional sync UI.

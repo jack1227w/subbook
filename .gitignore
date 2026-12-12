@@ -11,3 +11,14 @@ coverage/
 *.sqlite3
 *.sqlite3-journal
 data/
+
+# Expo
+.expo/
+apps/mobile/.expo/
+apps/mobile/dist/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+apps/mobile/dist-web/

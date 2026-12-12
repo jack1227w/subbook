@@ -16,7 +16,8 @@
     "typecheck": "turbo run typecheck",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:reset": "rm -rf data"
+    "db:reset": "rm -rf data",
+    "dev:mobile": "pnpm --filter @subbook/core build && pnpm --filter @subbook/mobile start"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

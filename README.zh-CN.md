@@ -6,8 +6,8 @@
 
 > [English README](README.md) · [中文开发文档](docs/zh-CN/README.md)
 
-> 状态：**阶段 B —— 可选账号 + 同步**。导入第一版、本地 Web App、账号、带版本的同步、冲突处理和历史恢复都已完成。
-> 手机端在下一步。这是早期公开版本，不是完成品。
+> 状态：**阶段 C —— 手机核心**。Expo App 已经有订阅增删改、统计、本地 SQLite、平板布局。
+> 还差红米/iPad 真机冒烟验收。这是早期公开版本，不是完成品。
 
 ![SubBook Web App](docs/screenshot-app.png)
 
@@ -30,9 +30,11 @@ AI 工具、流媒体、云存储、音乐、软件会员……订阅越来越�
 | Web App：本地增删改、本地存储、导入向导、JSON/CSV 导出 | ✅ Chrome 端到端验证 |
 | 账号 + 带版本同步、冲突处理、历史恢复 | ✅ 10 个同步测试 + Chrome 端到端 |
 | Fastify + SQLite API、健康检查、自托管配置 | ✅ 15 个测试 |
-| Android / iOS App | ⏳ 阶段 C，第 4 周 |
+| Android / iOS App（Expo）：增删改、统计、SQLite、离线 | 🧪 已构建；红米/iPad 真机验收中 |
 | 本地续费提醒 | ⏳ 阶段 D，第 5 周 |
 | 自托管 Docker 镜像 | 🧪 配置已写，尚未实测 |
+
+自动化测试合计 **75** 个（44 领域 + 16 导入 + 15 服务端）。
 
 ## 导入订阅
 
@@ -47,6 +49,22 @@ AI 工具、流媒体、云存储、音乐、软件会员……订阅越来越�
 上传带版本号，旧版本上传会返回冲突，不会悄悄覆盖。每次上传都会归档上一版，历史版本可以恢复成新版本。
 
 看 [同步说明](docs/zh-CN/sync.md) —— 包含 API、自托管和安全边界。
+
+## 手机 App（阶段 C）
+
+Expo App 复用同一套领域核心，数据存在本机 SQLite。已有订阅增删改、搜索、统计、设置、
+平板居中布局。导入、同步界面、通知在阶段 D。
+
+![SubBook 手机版](docs/screenshot-mobile.png)
+
+用 Expo Go 在红米/iPad 上跑：
+
+```bash
+pnpm dev:mobile
+# 用 Expo Go 扫终端里的二维码
+```
+
+看 [手机说明](docs/zh-CN/mobile.md) 里的验收清单和排错。
 
 
 ## 快速开始
@@ -74,6 +92,13 @@ pnpm dev:server
 ```
 
 数据存在浏览器里。没有 API 时完全本地可用；启动 API 后可以注册账号，点「立即同步」上传。
+
+手机 App（Expo Go）：
+
+```bash
+pnpm dev:mobile
+# 用二维码在红米/iPad 打开
+```
 
 ### 测试
 

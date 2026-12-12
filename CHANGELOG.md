@@ -28,11 +28,21 @@ All notable changes to SubBook are documented here.
   history restore.
 - Account/sync guide (EN/ZH) and sync screenshot.
 
+### Added — Phase C (mobile core)
+
+- Expo SDK 58 / React Native 0.88 app (`apps/mobile`) with subscription CRUD, search, pause/delete,
+  monthly/yearly totals, category breakdown, 6-month projection and a settings screen.
+- Native SQLite persistence via `expo-sqlite` (a `localStorage` fallback is used only for the web
+  preview), safe-area layout and a centered tablet layout.
+- Expo Go run guide and Redmi/iPad acceptance checklist.
+- Android JS bundle exported successfully with Metro; native APK/AAB builds deferred to Phase E.
+
 ### Changed
 
 - Web UI is now the working local-first app instead of a static preview.
-- README/status updated from Week 1 foundation to Phase B.
-- Architecture/data-flow docs reflect the implemented sync path.
+- README/status updated from Week 1 foundation to Phase C.
+- Architecture/data-flow docs reflect the implemented sync/mobile path.
+- Root uses a hoisted pnpm layout for Metro/React Native compatibility; web/deps aligned to React 19.3.0.
 
 ## [0.1.0] — 2026-12-03
 

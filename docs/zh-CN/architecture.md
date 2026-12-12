@@ -36,7 +36,7 @@ flowchart LR
 | `packages/core` | 类型化领域逻辑，无框架依赖 | Node、浏览器、React Native |
 | `packages/importers` | 收据/CSV/JSON 解析与去重 | Node、浏览器 |
 | `apps/web` | Web 预览，以后做 PWA | React + Vite |
-| `apps/mobile`（计划） | Android/iOS、本地 SQLite、本地通知 | Expo React Native |
+| `apps/mobile` | Android/iOS、本地 SQLite、平板布局 | Expo React Native |
 | `apps/server` | 可选同步 API、账号、历史 | Fastify、Node 24、SQLite |
 | `infra/docker-compose.yml` | 自托管部署 | Docker |
 
@@ -49,7 +49,7 @@ flowchart LR
 - 服务端版本号 +1，把上一版存进 `history`，返回新版本。
 - 遇到 `409 Conflict`，网页问你要保留本机还是云端；不自动合并。
 - 历史版本可以恢复成新版本，两边的数据都能找回。
-- 手机端以后用 SQLite 代替 `localStorage`，复用同一套 API。
+- 手机端用 SQLite（`expo-sqlite`）和同一套领域核心；同步/导入/通知是下一步。
 
 ## 安全模型
 

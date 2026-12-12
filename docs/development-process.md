@@ -4,7 +4,7 @@
 
 > Owner: solo full-stack developer (full-time, 6–8 h/day)  
 > Goal: open-source, self-hosted subscription tracker for a global audience, shipping Android first, then iOS/iPad, then desktop.  
-> Current state: **Phase B complete (2026-12-09)** — import v1 (16 tests), local web app, optional accounts, versioned sync, conflict handling, history restore (10 sync tests + 2 security tests + Chrome E2E), 44 core tests, CI, Docker config, docs, MIT license. Next: Phase C, mobile core.
+> Current state: **Phase C implementation complete (2026-12-12)** — Expo app with subscription CRUD, search, stats, SQLite persistence and tablet layout; Android JS bundle exported successfully. Remaining gate: Redmi/iPad real-device smoke test. Next: Phase D, notifications + mobile import.
 
 ---
 
@@ -117,7 +117,7 @@ Tasks:
 
 ---
 
-### Phase C — Mobile core (Week 4)
+### Phase C — Mobile core (Week 4) 🧪 implemented — device smoke pending
 
 **Goal:** a real Android/iOS app with the same core features, offline.
 

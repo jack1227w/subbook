@@ -36,7 +36,7 @@ flowchart LR
 | `packages/core` | Typed domain logic, no framework dependencies | Node, browser, React Native |
 | `packages/importers` | Receipt/CSV/JSON parsing and de-duplication | Node, browser |
 | `apps/web` | Web preview and future PWA | React + Vite |
-| `apps/mobile` (planned) | Android/iOS app, local SQLite, local notifications | Expo React Native |
+| `apps/mobile` | Android/iOS app, local SQLite, tablet layout | Expo React Native |
 | `apps/server` | Optional sync API, accounts, history | Fastify, Node 24, SQLite |
 | `infra/docker-compose.yml` | Self-hosted deployment | Docker |
 
@@ -49,7 +49,7 @@ Today (web):
 - The server increments the version, archives the previous document in `history`, and returns the new version.
 - On `409 Conflict`, the web app asks whether to keep the local or cloud version; no automatic merge.
 - History can be restored as a new version, so both sides remain recoverable.
-- Mobile will use SQLite instead of `localStorage` and reuse the same API.
+- The mobile app uses SQLite (`expo-sqlite`) and the same domain core; sync/import/notifications are next.
 
 ## Security model
 

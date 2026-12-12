@@ -1,13 +1,15 @@
-# Mobile app (planned)
+# @subbook/mobile
 
-The Android/iOS client lands in Week 4 of the roadmap.
+Expo app for Android/iOS (Phase C). It shares `@subbook/core` with the web app and stores local
+data in SQLite.
 
-Planned stack:
+```bash
+# from the repository root
+pnpm dev:mobile
+```
 
-- Expo + React Native + TypeScript
-- `expo-sqlite` for local-first storage
-- `expo-notifications` for local renewal reminders
-- Shared domain logic from `@subbook/core`
-- Optional sync against `apps/server`
+Then scan the Expo QR code with Expo Go on the Redmi/iPad. See
+[`docs/zh-CN/mobile.md`](../../docs/zh-CN/mobile.md) for the full run guide and acceptance checklist.
 
-Until then, the web preview in `apps/web` and the domain core in `packages/core` are the working surface.
+Current scope: subscription CRUD, search, stats, settings, local SQLite. Import, sync UI and local
+notifications land in Phase D.
