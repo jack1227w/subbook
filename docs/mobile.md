@@ -24,6 +24,12 @@ core as the web app and stores data locally in SQLite. No account or server is r
 
 Not in this phase: mobile import, account/sync UI, local notifications. Those are Phase D.
 
+## Keyboard behaviour
+
+On Android the form uses `softwareKeyboardLayoutMode: "resize"`. While the keyboard is open, use
+the **保存** button in the top-right corner. The duplicate bottom save button was removed because
+the keyboard could cover it on the Redmi.
+
 ## Run it
 
 Prerequisites: Node 24+, pnpm 11+, Expo Go on the phone/tablet, and the phone on the same Wi-Fi

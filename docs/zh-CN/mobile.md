@@ -23,6 +23,11 @@ Android/iOS 用 Expo SDK 58 + React Native 0.88。领域逻辑和 Web 共用，�
 
 这一阶段还没有：手机导入、账号/同步界面、本地通知。这些在阶段 D。
 
+## 键盘行为
+
+Android 表单用 `softwareKeyboardLayoutMode: "resize"`。键盘弹出时，点右上角的 **保存**。
+底部重复的保存按钮已经删掉，因为红米上会被键盘挡住。
+
 ## 怎么跑
 
 需要：Node 24+、pnpm 11+、手机/平板装 Expo Go、手机和 Mac 在同一个 Wi-Fi。

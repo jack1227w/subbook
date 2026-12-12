@@ -572,7 +572,7 @@ function Main() {
           <SafeAreaView style={styles.modalSafe} edges={['top', 'bottom']}>
             <KeyboardAvoidingView
               style={styles.modalFlex}
-              behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             >
               <View style={styles.modalHeader}>
                 <Pressable onPress={closeForm} hitSlop={8}>
@@ -584,7 +584,11 @@ function Main() {
                 </Pressable>
               </View>
 
-              <ScrollView contentContainerStyle={styles.modalScroll} keyboardShouldPersistTaps="handled">
+              <ScrollView
+                contentContainerStyle={styles.modalScroll}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+              >
                 {errors.length > 0 && (
                   <View style={styles.errorBox}>
                     {errors.map((error) => (
@@ -712,16 +716,7 @@ function Main() {
                   <Text style={styles.switchLabel}>暂停这个订阅（不计入支出）</Text>
                 </View>
 
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.primaryButton,
-                    styles.saveButton,
-                    pressed && styles.pressed
-                  ]}
-                  onPress={saveForm}
-                >
-                  <Text style={styles.primaryButtonText}>{editing ? '保存修改' : '添加订阅'}</Text>
-                </Pressable>
+                <Text style={styles.saveHint}>改完点右上角「保存」</Text>
               </ScrollView>
             </KeyboardAvoidingView>
           </SafeAreaView>
@@ -1047,5 +1042,5 @@ const styles = StyleSheet.create({
   quickDateText: { color: colors.accent, fontSize: 10.5, fontWeight: '600' },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: 9, marginTop: 18 },
   switchLabel: { color: colors.ink2, fontSize: 11, flex: 1 },
-  saveButton: { marginTop: 20, paddingVertical: 13 }
+  saveHint: { color: colors.faint, fontSize: 9.5, textAlign: 'center', marginTop: 18 }
 });

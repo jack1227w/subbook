@@ -37,6 +37,12 @@ All notable changes to SubBook are documented here.
 - Expo Go run guide and Redmi/iPad acceptance checklist.
 - Android JS bundle exported successfully with Metro; native APK/AAB builds deferred to Phase E.
 
+### Fixed
+
+- Android keyboard no longer covers the save action: the duplicate bottom save button was removed
+  and the form now uses Android `softwareKeyboardLayoutMode: resize` plus `KeyboardAvoidingView`.
+  The top-right **保存** button stays visible while typing.
+
 ### Changed
 
 - Web UI is now the working local-first app instead of a static preview.
