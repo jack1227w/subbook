@@ -6,9 +6,9 @@ No ads. No data selling. Accounts are optional. Self-host it, or use it offline 
 
 > [中文 README](README.zh-CN.md) · [中文开发文档](docs/zh-CN/README.md)
 
-> Status: **Phase D — mobile reminders, import and sync.** The Expo app has local renewal
-> reminders, receipt/CSV/JSON import, optional self-hosted sync, subscription CRUD and offline SQLite.
-> Real-device checks for notifications and the file picker are the remaining gate. Early public build.
+> Status: **Phase D complete — verified on the Redmi.** The Expo app has local renewal reminders,
+> receipt/CSV/JSON import, optional self-hosted sync, subscription CRUD and offline SQLite.
+> Next: Android beta (APK/AAB, web demo, self-host Docker). Early public build.
 
 ![SubBook web app](docs/screenshot-app.png)
 
@@ -31,10 +31,10 @@ Most trackers are mobile-only, US-bank-first, or closed source. SubBook aims to 
 | Web app: local CRUD, local storage, import wizard, JSON/CSV export | ✅ Chrome end-to-end verified |
 | Accounts + versioned sync, conflict handling, history restore | ✅ 10 sync tests + Chrome E2E |
 | Fastify API with SQLite, health check and self-host config | ✅ 16 tests |
-| Android / iOS app (Expo): CRUD, stats, SQLite, import, reminders, sync | 🧪 built; Redmi/iPad smoke test pending |
-| Mobile import: pasted receipt, CSV/JSON file, preview/dedupe | 🧪 built; device picker test pending |
-| Mobile accounts + self-hosted sync, conflict/history | 🧪 built; device sync test pending |
-| Local renewal reminders: 7/3/1/0 days at 09:00 | 🧪 built; device notification test pending |
+| Android / iOS app (Expo): CRUD, stats, SQLite, import, reminders, sync | ✅ Redmi tested |
+| Mobile import: pasted receipt, CSV/JSON file, preview/dedupe | ✅ Redmi tested |
+| Mobile accounts + self-hosted sync, conflict/history | ✅ Redmi tested |
+| Local renewal reminders: 7/3/1/0 days at 09:00 | ✅ Redmi tested |
 | Self-host Docker image | 🧪 config included, not tested yet |
 
 All automated tests: **80** (48 domain + 16 importers + 16 server).

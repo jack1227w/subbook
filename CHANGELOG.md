@@ -82,6 +82,11 @@ All notable changes to SubBook are documented here.
 - Architecture/data-flow docs reflect the implemented sync/mobile path.
 - Root uses a hoisted pnpm layout for Metro/React Native compatibility; web/deps aligned to React 19.3.0.
 
+### Verified
+
+- Phase D checked on the Redmi: renewal reminders, receipt/file import, self-hosted login/sync,
+  conflict handling and history all pass. Phase E (Android beta) starts next.
+
 ## [0.1.0] — 2026-12-03
 
 ### Added
