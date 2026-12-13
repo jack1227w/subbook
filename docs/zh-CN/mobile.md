@@ -52,6 +52,8 @@ Android 表单用 `softwareKeyboardLayoutMode: "resize"`。键盘弹出时，点
 - **发送测试通知（3 秒后）** 可以快速检查权限和通知频道。
 - Android 13+ 要允许通知；部分厂商还要允许后台活动。Expo Go 能显示本地通知，正式版以后
   需要 development build。
+- Expo Go 预览阶段，系统权限属于 **Expo Go**，不是 SubBook。开关弹回去/提示权限未开时，
+  去系统设置 → Expo Go → 通知；提醒卡片里也有「打开系统通知设置」按钮。
 
 ## 手机导入
 

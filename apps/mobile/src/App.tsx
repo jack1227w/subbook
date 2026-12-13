@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
+  AppState as NativeAppState,
   Keyboard,
+  Linking,
   Modal,
   Platform,
   Pressable,
@@ -177,7 +179,19 @@ function Main() {
 
   useEffect(() => {
     void getNotificationPermission().then(setNotificationPermission);
+    const subscription = NativeAppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        void getNotificationPermission().then(setNotificationPermission);
+      }
+    });
+    return () => subscription.remove();
   }, []);
+
+  const openSystemNotificationSettings = () => {
+    Linking.openSettings().catch(() => {
+      Alert.alert('打不开系统设置', '请手动到系统设置里找到 Expo Go，打开通知权限。');
+    });
+  };
 
   useEffect(() => {
     if (!notificationsEnabled) return;
@@ -215,7 +229,14 @@ function Main() {
       if (!granted) {
         setNotificationsEnabled(false);
         setSetting('notifications.enabled', null);
-        Alert.alert('通知权限没有开启', '请到系统设置里允许 SubBook 发送通知，再回来打开这个开关。');
+        Alert.alert(
+          '通知权限没有开启',
+          '开发预览阶段通知由 Expo Go 发送。请到系统设置里允许 Expo Go 的通知，再回来打开开关。',
+          [
+            { text: '取消', style: 'cancel' },
+            { text: '去设置', onPress: openSystemNotificationSettings }
+          ]
+        );
         return;
       }
       setNotificationsEnabled(true);
@@ -234,7 +255,10 @@ function Main() {
     try {
       const granted = await requestNotificationPermission();
       if (!granted) {
-        Alert.alert('通知权限没有开启', '请到系统设置里允许 SubBook 发送通知。');
+        Alert.alert('通知权限没有开启', '请到系统设置里允许 Expo Go 发送通知。', [
+          { text: '取消', style: 'cancel' },
+          { text: '去设置', onPress: openSystemNotificationSettings }
+        ]);
         return;
       }
       await sendTestNotification();
@@ -686,6 +710,14 @@ function Main() {
                         : '未决定'}
                   {scheduledCount !== null ? ` · 已排 ${scheduledCount} 条` : ''}
                 </Text>
+                {Platform.OS !== 'web' && notificationPermission !== 'granted' ? (
+                  <Pressable
+                    style={({ pressed }) => [styles.testButton, pressed && styles.pressed]}
+                    onPress={openSystemNotificationSettings}
+                  >
+                    <Text style={styles.ghostButtonText}>打开系统通知设置</Text>
+                  </Pressable>
+                ) : null}
                 {notificationsEnabled && (
                   <Pressable
                     style={({ pressed }) => [styles.testButton, pressed && styles.pressed]}

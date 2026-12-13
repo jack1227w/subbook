@@ -34,6 +34,8 @@ All notable changes to SubBook are documented here.
   09:00 local time, capped at 50 notifications; 4 new core tests (48 total).
 - `expo-notifications` local scheduling, Android channel, permission flow, settings toggle, scheduled
   count and a 3-second test notification.
+- Notification permission UX: alerts name **Expo Go** (the preview host) and offer a direct
+  “open system notification settings” action; returning to the app refreshes permission state.
 - Mobile import sheet: paste a receipt or pick CSV/JSON with `expo-document-picker` +
   `expo-file-system`, preview candidates, detect duplicates, bulk import.
 - Settings cards for renewal reminders and import; notification/import run entirely on-device.

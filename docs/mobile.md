@@ -60,6 +60,9 @@ form bottom. The top-right **保存** stays fixed.
 - On Android 13+ allow notifications; some OEMs also need “allow background activity” for reliable
   delivery. Expo Go can display local notifications, but a development build is required later for
   production notification behaviour.
+- During Expo Go preview, the system permission belongs to **Expo Go**, not SubBook. If the switch
+  bounces back or says permission is off, open system settings → Expo Go → Notifications, or use the
+  **打开系统通知设置** button in the reminder card.
 
 ## Import
 
