@@ -244,6 +244,11 @@ function Main() {
       const count = await scheduleRenewalReminders(state.subscriptions);
       setScheduledCount(count);
       setNotice(`续费提醒已开启，排了 ${count} 条`);
+    } catch (error) {
+      Alert.alert(
+        '开启失败',
+        error instanceof Error ? error.message : '通知排程失败，请把这条提示截图发我。'
+      );
     } finally {
       setNotificationBusy(false);
     }

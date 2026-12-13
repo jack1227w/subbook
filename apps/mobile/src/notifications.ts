@@ -35,8 +35,15 @@ export async function getNotificationPermission(): Promise<NotificationPermissio
 }
 
 export async function requestNotificationPermission(): Promise<boolean> {
+  // Channel creation is an Android nicety; never let it turn a real permission grant into
+  // a false "not allowed" result (seen in Expo Go when the channel call throws).
   try {
     await ensureChannel();
+  } catch (channelError) {
+    console.warn('[subbook] notification channel setup failed', channelError);
+  }
+
+  try {
     // Ask unconditionally: Android can keep a stale cached "denied" value after the user
     // enables notifications for Expo Go in system settings. Calling request again is a
     // no-op when the permission is already granted.
@@ -44,13 +51,23 @@ export async function requestNotificationPermission(): Promise<boolean> {
     if (requested.granted) return true;
     const current = await Notifications.getPermissionsAsync();
     return current.granted;
-  } catch {
-    return false;
+  } catch (requestError) {
+    console.warn('[subbook] notification permission request failed', requestError);
+    try {
+      const current = await Notifications.getPermissionsAsync();
+      return current.granted;
+    } catch {
+      return false;
+    }
   }
 }
 
 export async function scheduleRenewalReminders(subscriptions: readonly Subscription[]): Promise<number> {
-  await ensureChannel();
+  try {
+    await ensureChannel();
+  } catch (channelError) {
+    console.warn('[subbook] notification channel setup failed', channelError);
+  }
   await Notifications.cancelAllScheduledNotificationsAsync();
 
   const plan = buildReminderPlan(subscriptions, {
@@ -100,7 +117,11 @@ export async function cancelRenewalReminders(): Promise<void> {
 }
 
 export async function sendTestNotification(): Promise<void> {
-  await ensureChannel();
+  try {
+    await ensureChannel();
+  } catch (channelError) {
+    console.warn('[subbook] notification channel setup failed', channelError);
+  }
   await Notifications.scheduleNotificationAsync({
     content: {
       title: 'SubBook 测试通知',

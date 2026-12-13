@@ -37,7 +37,9 @@ All notable changes to SubBook are documented here.
 - Notification permission UX: alerts name **Expo Go** (the preview host), offer a direct
   “open system notification settings” action, retry `requestPermissionsAsync` when the OS toggle was
   changed outside the app, and keep a **send test notification** action visible even if the main
-  switch has not stayed on. Returning to the app refreshes permission state.
+  switch has not stayed on. Channel setup failures no longer turn a real permission grant into a
+  false negative, and scheduling errors are surfaced instead of silently rejecting. Returning to
+  the app refreshes permission state.
 - Mobile import sheet: paste a receipt or pick CSV/JSON with `expo-document-picker` +
   `expo-file-system`, preview candidates, detect duplicates, bulk import.
 - Settings cards for renewal reminders and import; notification/import run entirely on-device.
