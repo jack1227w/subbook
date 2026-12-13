@@ -24,7 +24,7 @@ core as the web app and stores data locally in SQLite. No account or server is r
 - SQLite persistence on native (`expo-sqlite`); a browser `localStorage` fallback is used only for
   the web preview
 
-Not in this phase: account/sync UI on mobile.
+All of this runs locally; an optional self-hosted sync account is available from Settings.
 
 ## Form layout
 
@@ -72,6 +72,20 @@ form bottom. The top-right **保存** stays fixed.
   SubBook backup or an array of objects.
 - Preview does not edit fields inline yet; import first, then edit the subscription in the list.
 
+## Accounts and sync (optional)
+
+![Mobile account and sync](screenshot-mobile-sync.png)
+
+- Run the API on the Mac so the phone can reach it: `pnpm dev:server:lan` (binds `0.0.0.0:8787`).
+- The app derives the default server URL from the Expo dev server host (e.g.
+  `http://192.168.2.22:8787`) and lets you edit it before login.
+- Settings → **登录 / 注册**: after auth, an empty cloud is initialised with local data; if both sides
+  have different data you choose which one to keep.
+- Sync is manual: edit locally, then Settings → **立即同步**. Conflicts are never auto-merged.
+- History lists previous versions; restoring creates a new version.
+- The session token is stored in the app's local SQLite settings, not sent anywhere except the
+  configured server.
+
 ## Run it
 
 Prerequisites: Node 24+, pnpm 11+, Expo Go on the phone/tablet, and the phone on the same Wi-Fi
@@ -118,6 +132,10 @@ If the QR opens but the bundle does not load:
 - [ ] Import a pasted receipt; preview shows it; import adds it
 - [ ] Import a CSV or JSON file through the system picker
 - [ ] Import the same receipt twice: the duplicate is unselected by default
+- [ ] Run `pnpm dev:server:lan`, log in/register from Settings
+- [ ] Sync local data to an empty cloud (v1), edit, sync again (v2)
+- [ ] Create a conflict with another client, check the two-choice dialog
+- [ ] Restore a history version and verify it becomes a new version
 - [ ] Font size enlarged in system settings: layout does not break
 - [ ] iPad: content is centered, not stretched edge-to-edge
 - [ ] iPad rotation/multitasking: no crash
@@ -134,9 +152,12 @@ If the QR opens but the bundle does not load:
   `packages/core` and is unit-tested (48 core tests total).
 - `expo-document-picker` + `expo-file-system/legacy` read CSV/JSON files; the web preview uses a
   browser file picker.
+- Mobile sync uses `expo-constants` to derive the LAN server URL, stores the session in SQLite
+  settings, and calls the same `/api/*` endpoints as the web app.
+- The server CORS policy allows `PUT` so a cross-origin phone/web client can upload documents.
 - Android JS bundle: `expo export --platform android` succeeds. Native APK/AAB builds need
   Android SDK/Java and are deferred to Phase E.
 
 ## Next
 
-Account/sync UI on mobile, then the Android beta (APK/AAB, web demo, self-host Docker).
+The Android beta: APK/AAB, web demo, self-host Docker and external testers.

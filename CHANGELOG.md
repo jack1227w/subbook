@@ -37,6 +37,10 @@ All notable changes to SubBook are documented here.
 - Mobile import sheet: paste a receipt or pick CSV/JSON with `expo-document-picker` +
   `expo-file-system`, preview candidates, detect duplicates, bulk import.
 - Settings cards for renewal reminders and import; notification/import run entirely on-device.
+- Mobile account/sync sheet: server URL derived from the Expo dev host, login/register, manual
+  upload, conflict choice and history restore; session stored in local SQLite settings.
+- Server CORS now allows `PUT`/`PATCH`/`DELETE`, fixing cross-origin mobile sync; added a preflight
+  test (16 server tests).
 
 ### Added — Phase C (mobile core)
 
@@ -68,7 +72,7 @@ All notable changes to SubBook are documented here.
 - Focused inputs scroll to the **top of their whole section** (card), not just the input, so the
   section header and all its controls stay visible above the keyboard.
 - Web UI is now the working local-first app instead of a static preview.
-- README/status updated from Week 1 foundation to Phase C.
+- README/status updated from Week 1 foundation to Phase D.
 - Architecture/data-flow docs reflect the implemented sync/mobile path.
 - Root uses a hoisted pnpm layout for Metro/React Native compatibility; web/deps aligned to React 19.3.0.
 

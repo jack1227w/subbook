@@ -4,7 +4,7 @@
 
 > Owner: solo full-stack developer (full-time, 6–8 h/day)  
 > Goal: open-source, self-hosted subscription tracker for a global audience, shipping Android first, then iOS/iPad, then desktop.  
-> Current state: **Phase D implementation complete (2026-12-13)** — Expo app with subscription CRUD, stats, SQLite, local renewal reminders and receipt/CSV/JSON import; 48 core tests, 16 importer tests, 15 server tests; Android JS bundle exported. Remaining gate: Redmi/iPad checks for notifications and the file picker. Next: account/sync UI on mobile, then Android beta.
+> Current state: **Phase D implementation complete (2026-12-13)** — Expo app with subscription CRUD, stats, SQLite, local renewal reminders and receipt/CSV/JSON import; 48 core tests, 16 importer tests, 16 server tests; Android JS bundle and web preview verified. Remaining gate: Redmi/iPad checks for notifications and the file picker. Next: Android beta.
 
 ---
 
@@ -135,7 +135,7 @@ Tasks:
 
 ---
 
-### Phase D — Notifications + mobile import (Week 5) 🧪 implemented — device test pending
+### Phase D — Notifications + mobile import + sync (Week 5) 🧪 implemented — device test pending
 
 **Goal:** the reason users come back — renewal reminders.
 

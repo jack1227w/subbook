@@ -6,9 +6,9 @@ No ads. No data selling. Accounts are optional. Self-host it, or use it offline 
 
 > [中文 README](README.zh-CN.md) · [中文开发文档](docs/zh-CN/README.md)
 
-> Status: **Phase D — mobile notifications + import.** The Expo app has local renewal reminders,
-> receipt/CSV/JSON import, subscription CRUD and offline SQLite. Real-device checks for
-> notifications and the file picker are the remaining gate. Early public build.
+> Status: **Phase D — mobile reminders, import and sync.** The Expo app has local renewal
+> reminders, receipt/CSV/JSON import, optional self-hosted sync, subscription CRUD and offline SQLite.
+> Real-device checks for notifications and the file picker are the remaining gate. Early public build.
 
 ![SubBook web app](docs/screenshot-app.png)
 
@@ -30,13 +30,14 @@ Most trackers are mobile-only, US-bank-first, or closed source. SubBook aims to 
 | Import v1: receipt text, CSV, JSON, preview/edit/dedupe | ✅ 16 tests |
 | Web app: local CRUD, local storage, import wizard, JSON/CSV export | ✅ Chrome end-to-end verified |
 | Accounts + versioned sync, conflict handling, history restore | ✅ 10 sync tests + Chrome E2E |
-| Fastify API with SQLite, health check and self-host config | ✅ 15 tests |
-| Android / iOS app (Expo): CRUD, stats, SQLite, offline | 🧪 built; Redmi/iPad smoke test pending |
+| Fastify API with SQLite, health check and self-host config | ✅ 16 tests |
+| Android / iOS app (Expo): CRUD, stats, SQLite, import, reminders, sync | 🧪 built; Redmi/iPad smoke test pending |
 | Mobile import: pasted receipt, CSV/JSON file, preview/dedupe | 🧪 built; device picker test pending |
+| Mobile accounts + self-hosted sync, conflict/history | 🧪 built; device sync test pending |
 | Local renewal reminders: 7/3/1/0 days at 09:00 | 🧪 built; device notification test pending |
 | Self-host Docker image | 🧪 config included, not tested yet |
 
-All automated tests: **79** (48 domain + 16 importers + 15 server).
+All automated tests: **80** (48 domain + 16 importers + 16 server).
 
 ## Import subscriptions
 
@@ -58,7 +59,9 @@ Read the [sync guide](docs/sync.md) — includes the API, self-hosting and secur
 
 The Expo app reuses the same domain core and stores data in SQLite. It has subscription CRUD,
 search, stats, a centered tablet layout, pasted-receipt/CSV/JSON import and local renewal reminders
-(7/3/1/0 days before renewal at 09:00, scheduled on the device). The account/sync UI is next.
+(7/3/1/0 days before renewal at 09:00, scheduled on the device), plus optional self-hosted sync
+with conflict handling and history. For mobile sync, run the API with `pnpm dev:server:lan` and the
+app derives the Mac's LAN address from the Expo dev server.
 
 ![SubBook mobile](docs/screenshot-mobile.png)
 

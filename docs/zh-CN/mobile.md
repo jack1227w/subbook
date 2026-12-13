@@ -23,7 +23,7 @@ Android/iOS 用 Expo SDK 58 + React Native 0.88。领域逻辑和 Web 共用，�
 - 刘海屏/iPad 安全区；平板上内容最大 760px 居中
 - 原生用 `expo-sqlite` 存 SQLite；浏览器预览才用 `localStorage`
 
-这一阶段还没有：手机端账号/同步界面。
+这些都在本机完成；设置页还提供可选的自托管账号同步。
 
 ## 表单布局
 
@@ -60,6 +60,17 @@ Android 表单用 `softwareKeyboardLayoutMode: "resize"`。键盘弹出时，点
 - 预览默认勾选，疑似重复的默认不勾；右上角「导入 N」批量添加。
 - 文件要求 UTF-8、小于 2MB；CSV 表头和 Web 导入一致，JSON 支持 SubBook 备份或对象数组。
 - 预览暂不支持逐行编辑；导入后可以在列表里改。
+
+## 账号与同步（可选）
+
+![手机账号与同步](../screenshot-mobile-sync.png)
+
+- 电脑上运行 `pnpm dev:server:lan`，让服务端监听 `0.0.0.0:8787`，手机才能连上。
+- App 会从 Expo 开发服务器地址推导默认服务器地址（例如 `http://192.168.2.22:8787`），登录前可以手动改。
+- 设置页 → **登录 / 注册**：云端为空时先上传本机；两边都有不同数据时让你二选一。
+- 同步是手动的：本机改完后到设置页点 **立即同步**；冲突不会自动合并。
+- 历史版本可以恢复成新版本。
+- 登录 token 存在本机 SQLite 设置里，只会发给配置的服务端。
 
 ## 怎么跑
 
@@ -106,6 +117,10 @@ App 会在 Expo Go 里打开。这一阶段不需要 Xcode、Android SDK。
 - [ ] 粘贴收据导入，预览后能加进列表
 - [ ] 通过系统文件选择导入 CSV 或 JSON
 - [ ] 同一张收据导两次，重复项默认不勾选
+- [ ] 运行 `pnpm dev:server:lan`，在设置里登录/注册
+- [ ] 本机同步到空云端（v1），改一笔再同步（v2）
+- [ ] 用另一个客户端制造冲突，检查二选一弹窗
+- [ ] 恢复一个历史版本，确认生成新版本
 - [ ] 系统字体调大，布局不崩
 - [ ] iPad：内容居中，不被拉满
 - [ ] iPad 旋转/分屏：不崩
@@ -121,9 +136,12 @@ App 会在 Expo Go 里打开。这一阶段不需要 Xcode、Android SDK。
 - `expo-notifications` 使用本地 DATE trigger；提醒计划 `buildReminderPlan` 在
   `packages/core` 里，有单元测试（领域核心共 48 个测试）。
 - `expo-document-picker` + `expo-file-system/legacy` 读取 CSV/JSON；浏览器预览用网页文件选择。
+- 手机同步用 `expo-constants` 推导局域网服务器地址，session 存 SQLite 设置，调用和 Web 相同的
+  `/api/*` 接口。
+- 服务端 CORS 现在允许 `PUT`，跨域 Web/手机才能上传文档。
 - Android JS bundle 已经用 `expo export --platform android` 验证过。原生 APK/AAB 要 Android
   SDK/Java，留到阶段 E。
 
 ## 下一步
 
-手机端账号/同步界面，然后进入 Android beta（APK/AAB、Web demo、自托管 Docker）。
+Android beta：APK/AAB、Web demo、自托管 Docker 和外部测试用户。

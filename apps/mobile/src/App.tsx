@@ -42,7 +42,9 @@ import {
   type Subscription
 } from '@subbook/core';
 import ImportSheet from './ImportSheet';
+import SyncSheet, { SyncConflictSheet } from './SyncSheet';
 import { clearLocalState, getSetting, loadState, saveState, setSetting } from './db';
+import { useMobileSync } from './useMobileSync';
 import {
   cancelRenewalReminders,
   getNotificationPermission,
@@ -114,6 +116,7 @@ function Main() {
   const [query, setQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [syncOpen, setSyncOpen] = useState(false);
   const [editing, setEditing] = useState<Subscription | null>(null);
   const [form, setForm] = useState<FormValues>(defaultForm);
   const [errors, setErrors] = useState<string[]>([]);
@@ -125,6 +128,7 @@ function Main() {
     useState<NotificationPermissionState>('undetermined');
   const [notificationBusy, setNotificationBusy] = useState(false);
   const [scheduledCount, setScheduledCount] = useState<number | null>(null);
+  const sync = useMobileSync(state, setState);
   const { width } = useWindowDimensions();
   const wide = width >= 720;
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -380,6 +384,18 @@ function Main() {
     }
   };
 
+  const syncLabel = !sync.session
+    ? '仅本机'
+    : sync.status === 'conflict'
+      ? '同步冲突'
+      : sync.status === 'syncing'
+        ? '同步中'
+        : sync.status === 'error'
+          ? '同步异常'
+          : sync.pending
+            ? '待同步'
+            : `已同步 v${sync.session.version}`;
+
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={styles.shell}>
@@ -394,10 +410,10 @@ function Main() {
             </View>
           </View>
           <View style={styles.headerActions}>
-            <View style={styles.localChip}>
+            <Pressable style={styles.localChip} onPress={() => setSyncOpen(true)}>
               <View style={styles.localDot} />
-              <Text style={styles.localChipText}>仅本机</Text>
-            </View>
+              <Text style={styles.localChipText}>{syncLabel}</Text>
+            </Pressable>
             <Pressable
               style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
               onPress={openAdd}
@@ -701,10 +717,19 @@ function Main() {
               <View style={styles.panel}>
                 <Text style={styles.panelTitle}>账号与同步</Text>
                 <Text style={styles.settingsText}>
-                  手机端的登录和同步放在下一阶段接入。现在的收据导入和续费提醒都在本机完成，不上传数据。
+                  {sync.session
+                    ? `已登录 ${sync.session.email} · ${syncLabel}`
+                    : '可选：登录自托管服务端，在多台设备之间手动同步。现在不登录也能一直用。'}
                 </Text>
-                <View style={styles.comingSoon}>
-                  <Text style={styles.comingSoonText}>下一阶段：账号、同步、云备份</Text>
+                <View style={styles.settingsActions}>
+                  <Pressable
+                    style={({ pressed }) => [styles.ghostButton, pressed && styles.pressed]}
+                    onPress={() => setSyncOpen(true)}
+                  >
+                    <Text style={styles.ghostButtonText}>
+                      {sync.session ? '打开账号与同步' : '登录 / 注册'}
+                    </Text>
+                  </Pressable>
                 </View>
               </View>
 
@@ -962,6 +987,23 @@ function Main() {
             subscriptions={state.subscriptions}
             onImport={importCandidates}
             onClose={() => setImportOpen(false)}
+          />
+        )}
+
+        {syncOpen && (
+          <SyncSheet
+            sync={sync}
+            subscriptionCount={state.subscriptions.length}
+            onClose={() => setSyncOpen(false)}
+          />
+        )}
+
+        {sync.conflict && (
+          <SyncConflictSheet
+            conflict={sync.conflict}
+            localCount={state.subscriptions.length}
+            busy={sync.busy}
+            onChoose={(choice) => void sync.resolveConflict(choice)}
           />
         )}
       </View>

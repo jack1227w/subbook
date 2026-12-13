@@ -41,6 +41,21 @@ describe('server foundation', () => {
     expect(response.json()).toMatchObject({ service: 'subbook-server', version: '0.1.0' });
   });
 
+  it('allows PUT and authorization in CORS preflight', async () => {
+    const response = await app.inject({
+      method: 'OPTIONS',
+      url: '/api/data',
+      headers: {
+        origin: 'http://localhost:5173',
+        'access-control-request-method': 'PUT',
+        'access-control-request-headers': 'authorization,content-type'
+      }
+    });
+    expect(response.statusCode).toBe(204);
+    expect(response.headers['access-control-allow-methods']).toContain('PUT');
+    expect(String(response.headers['access-control-allow-headers']).toLowerCase()).toContain('authorization');
+  });
+
   it('answers CORS preflight for the mobile/web clients', async () => {
     const response = await app.inject({
       method: 'OPTIONS',
