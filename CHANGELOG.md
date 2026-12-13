@@ -87,6 +87,13 @@ All notable changes to SubBook are documented here.
 - Phase D checked on the Redmi: renewal reminders, receipt/file import, self-hosted login/sync,
   conflict handling and history all pass. Phase E (Android beta) starts next.
 
+### Added — Phase E (Android beta build)
+
+- Local JDK 17 (Corretto) + Android command-line SDK (platform 36/37, build-tools, NDK, CMake).
+- Expo prebuild + Gradle `assembleRelease`; standalone APK (~72 MB, debug-signed) with embedded JS.
+- Beta-only cleartext HTTP config plugin so the app can sync to `http://<Mac-LAN-IP>:8787`.
+- Android build guide (EN/ZH); generated native project stays out of git.
+
 ## [0.1.0] — 2026-12-03
 
 ### Added

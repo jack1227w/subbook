@@ -8,8 +8,9 @@
 2. [导入订阅（v1）](import.md) —— 收据/CSV/JSON 怎么导入、支持什么、隐私边界
 3. [账号与同步](sync.md) —— 可选账号、版本冲突、历史恢复、API 和安全
 4. [手机 App（阶段 D）](mobile.md) —— Expo Go 怎么跑、通知/导入、红米/iPad 验收清单
-5. [测试与设备矩阵](testing.md) —— 什么必须真机测、红米/iPad 怎么用、验收清单
-6. [架构](architecture.md) —— 模块边界、本地优先、同步和安全模型
+5. [Android 打包（阶段 E）](android-build.md) —— 本机工具链、APK 构建、Beta 安装
+6. [测试与设备矩阵](testing.md) —— 什么必须真机测、红米/iPad 怎么用、验收清单
+7. [架构](architecture.md) —— 模块边界、本地优先、同步和安全模型
 
 ## 架构决策记录（ADR）
 

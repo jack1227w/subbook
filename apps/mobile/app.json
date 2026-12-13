@@ -19,6 +19,9 @@
       },
       "softwareKeyboardLayoutMode": "resize"
     },
-    "plugins": ["expo-notifications"]
+    "plugins": [
+      "expo-notifications",
+      "./plugins/withCleartextTraffic"
+    ]
   }
 }

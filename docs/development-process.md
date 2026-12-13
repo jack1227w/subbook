@@ -4,7 +4,7 @@
 
 > Owner: solo full-stack developer (full-time, 6–8 h/day)  
 > Goal: open-source, self-hosted subscription tracker for a global audience, shipping Android first, then iOS/iPad, then desktop.  
-> Current state: **Phase D complete, verified on the Redmi (2026-12-13)** — subscription CRUD, stats, SQLite, local renewal reminders, receipt/CSV/JSON import and optional self-hosted sync all pass on-device; 48 core tests, 16 importer tests, 16 server tests. Next: Phase E, Android beta (APK/AAB, web demo, self-host Docker).
+> Current state: **Phase E in progress (2026-12-13)** — Phase D verified on the Redmi; local JDK 17 + Android SDK installed; standalone release APK built (debug-signed, HTTP allowed for LAN testing). Next: install/test the APK, then web demo and Docker self-host. 48 core tests, 16 importer tests, 16 server tests.
 
 ---
 
@@ -159,7 +159,7 @@ Tasks:
 
 ---
 
-### Phase E — Android beta + web demo (Week 6)
+### Phase E — Android beta + web demo (Week 6) 🧪 APK built — install/test pending
 
 **Goal:** a stranger can install or try it without you.
 
