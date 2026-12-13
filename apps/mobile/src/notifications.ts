@@ -37,11 +37,13 @@ export async function getNotificationPermission(): Promise<NotificationPermissio
 export async function requestNotificationPermission(): Promise<boolean> {
   try {
     await ensureChannel();
-    const current = await Notifications.getPermissionsAsync();
-    if (current.granted) return true;
-    if (current.canAskAgain === false) return false;
+    // Ask unconditionally: Android can keep a stale cached "denied" value after the user
+    // enables notifications for Expo Go in system settings. Calling request again is a
+    // no-op when the permission is already granted.
     const requested = await Notifications.requestPermissionsAsync();
-    return requested.granted;
+    if (requested.granted) return true;
+    const current = await Notifications.getPermissionsAsync();
+    return current.granted;
   } catch {
     return false;
   }

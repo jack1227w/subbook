@@ -63,6 +63,8 @@ form bottom. The top-right **保存** stays fixed.
 - During Expo Go preview, the system permission belongs to **Expo Go**, not SubBook. If the switch
   bounces back or says permission is off, open system settings → Expo Go → Notifications, or use the
   **打开系统通知设置** button in the reminder card.
+- **发送测试通知（3 秒后）** is available even when the main switch is off; it re-requests
+  permission, so it can distinguish “permission still off” from “scheduling failed”.
 
 ## Import
 

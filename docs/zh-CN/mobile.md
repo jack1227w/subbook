@@ -54,6 +54,8 @@ Android 表单用 `softwareKeyboardLayoutMode: "resize"`。键盘弹出时，点
   需要 development build。
 - Expo Go 预览阶段，系统权限属于 **Expo Go**，不是 SubBook。开关弹回去/提示权限未开时，
   去系统设置 → Expo Go → 通知；提醒卡片里也有「打开系统通知设置」按钮。
+- 即使主开关没打开，也可以点 **发送测试通知（3 秒后）**；它会重新请求权限，可区分
+  「权限没开」和「排程失败」。
 
 ## 手机导入
 

@@ -718,7 +718,7 @@ function Main() {
                     <Text style={styles.ghostButtonText}>打开系统通知设置</Text>
                   </Pressable>
                 ) : null}
-                {notificationsEnabled && (
+                {Platform.OS !== 'web' ? (
                   <Pressable
                     style={({ pressed }) => [styles.testButton, pressed && styles.pressed]}
                     onPress={() => void sendTest()}
@@ -728,6 +728,8 @@ function Main() {
                       {notificationBusy ? '处理中…' : '发送测试通知（3 秒后）'}
                     </Text>
                   </Pressable>
+                ) : (
+                  <Text style={styles.notificationMeta}>网页预览不支持通知，请用 Expo Go 扫码打开。</Text>
                 )}
               </View>
 
