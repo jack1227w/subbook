@@ -1,4 +1,4 @@
-# 手机 App（Expo）—— 阶段 C
+# 手机 App（Expo）—— 阶段 D
 
 Android/iOS 用 Expo SDK 58 + React Native 0.88。领域逻辑和 Web 共用，数据存在本机 SQLite，
 不需要账号，也不需要服务端。
@@ -18,10 +18,12 @@ Android/iOS 用 Expo SDK 58 + React Native 0.88。领域逻辑和 Web 共用，�
 - 新增、编辑、删除、暂停/恢复
 - 统计页：分类占比、未来 6 个月
 - 设置页：本机数据、通过系统分享导出 JSON、清空数据
+- 本地续费提醒：续费前 7/3/1/0 天早上 9:00，另有 3 秒测试通知
+- 导入：粘贴收据文本、选择 CSV/JSON 文件、预览并标记重复
 - 刘海屏/iPad 安全区；平板上内容最大 760px 居中
 - 原生用 `expo-sqlite` 存 SQLite；浏览器预览才用 `localStorage`
 
-这一阶段还没有：手机导入、账号/同步界面、本地通知。这些在阶段 D。
+这一阶段还没有：手机端账号/同步界面。
 
 ## 表单布局
 
@@ -41,6 +43,23 @@ Android 表单用 `softwareKeyboardLayoutMode: "resize"`。键盘弹出时，点
 点某张卡片里的输入框时，会滚到**整张卡片的顶部**，所以栏目标题和该栏内容都能完整看到。
 不依赖 Android 原生键盘滚动方法（在 Expo Go 里没生效），也不是滚到表单最底部。
 右上角「保存」固定不动。
+
+## 续费提醒
+
+- 到设置页打开 **续费提醒**，第一次会请求系统通知权限。
+- 本地安排：每个活跃订阅在续费日前 7/3/1/0 天的早上 9:00，最多排未来 120 天、50 条。
+- App 打开和订阅改动后会重新安排；不会上传到服务器。
+- **发送测试通知（3 秒后）** 可以快速检查权限和通知频道。
+- Android 13+ 要允许通知；部分厂商还要允许后台活动。Expo Go 能显示本地通知，正式版以后
+  需要 development build。
+
+## 手机导入
+
+- 设置页 → **打开导入**。
+- 粘贴收据邮件，或选择一个 CSV/JSON 文件；解析和去重都在手机本地完成。
+- 预览默认勾选，疑似重复的默认不勾；右上角「导入 N」批量添加。
+- 文件要求 UTF-8、小于 2MB；CSV 表头和 Web 导入一致，JSON 支持 SubBook 备份或对象数组。
+- 预览暂不支持逐行编辑；导入后可以在列表里改。
 
 ## 怎么跑
 
@@ -80,7 +99,13 @@ App 会在 Expo Go 里打开。这一阶段不需要 Xcode、Android SDK。
 - [ ] 飞行模式：能打开、能增删改
 - [ ] 按名称/分类/备注搜索
 - [ ] 统计页有分类和 6 个月
-- [ ] 键盘不挡保存按钮
+- [ ] 键盘不挡保存按钮；点字段能看到完整栏目
+- [ ] 设置页打开续费提醒，系统弹权限请求
+- [ ] 测试通知 3 秒后出现
+- [ ] 加一个临近续费的订阅，检查排程数量/通知
+- [ ] 粘贴收据导入，预览后能加进列表
+- [ ] 通过系统文件选择导入 CSV 或 JSON
+- [ ] 同一张收据导两次，重复项默认不勾选
 - [ ] 系统字体调大，布局不崩
 - [ ] iPad：内容居中，不被拉满
 - [ ] iPad 旋转/分屏：不崩
@@ -93,9 +118,12 @@ App 会在 Expo Go 里打开。这一阶段不需要 Xcode、Android SDK。
 - 根目录用 hoisted 的 pnpm 布局（`.npmrc` 里的 `node-linker=hoisted`），因为 Metro/React Native
   对 pnpm 的符号链接布局不稳定。
 - 用 `SafeAreaProvider` 包着；平板内容最大 760px。
+- `expo-notifications` 使用本地 DATE trigger；提醒计划 `buildReminderPlan` 在
+  `packages/core` 里，有单元测试（领域核心共 48 个测试）。
+- `expo-document-picker` + `expo-file-system/legacy` 读取 CSV/JSON；浏览器预览用网页文件选择。
 - Android JS bundle 已经用 `expo export --platform android` 验证过。原生 APK/AAB 要 Android
   SDK/Java，留到阶段 E。
 
 ## 下一步
 
-阶段 D：本地续费通知、手机端粘贴/CSV 导入、可选同步界面。
+手机端账号/同步界面，然后进入 Android beta（APK/AAB、Web demo、自托管 Docker）。

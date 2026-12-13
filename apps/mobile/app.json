@@ -18,6 +18,7 @@
         "backgroundColor": "#1F7166"
       },
       "softwareKeyboardLayoutMode": "resize"
-    }
+    },
+    "plugins": ["expo-notifications"]
   }
 }

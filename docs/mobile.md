@@ -1,4 +1,4 @@
-# Mobile app (Expo) — Phase C
+# Mobile app (Expo) — Phase D
 
 The Android/iOS app is built with Expo SDK 58 and React Native 0.88. It reuses the same domain
 core as the web app and stores data locally in SQLite. No account or server is required.
@@ -18,11 +18,13 @@ core as the web app and stores data locally in SQLite. No account or server is r
 - Add, edit, delete, pause/resume
 - Stats tab: category breakdown and 6-month projection
 - Settings: local data info, JSON backup via the system share sheet, clear local data
+- Local renewal reminders: 7/3/1/0 days before renewal at 09:00, plus a 3-second test notification
+- Import: pasted receipt text, CSV/JSON file picker, preview with duplicate detection
 - Safe-area layout for notch phones and iPad; content is centered at ≤ 760 px on tablets
 - SQLite persistence on native (`expo-sqlite`); a browser `localStorage` fallback is used only for
   the web preview
 
-Not in this phase: mobile import, account/sync UI, local notifications. Those are Phase D.
+Not in this phase: account/sync UI on mobile.
 
 ## Form layout
 
@@ -41,11 +43,34 @@ the keyboard could cover it on the Redmi.
 Form inputs use `minHeight: 46`, zero vertical padding and `textAlignVertical: "center"` on
 Android. This avoids Android's EditText default padding clipping the top of tall Chinese glyphs.
 
-When the keyboard opens, the form adds bottom padding equal to the keyboard height. The
-each of the three cards reports its `onLayout` y position. Focusing any input in a card scrolls to
-that card's top, not merely the input, so the entire section stays visible above the keyboard. It
-does not rely on Android's native keyboard-scroll helper (which did not work in Expo Go) nor jump
-to the form bottom. The top-right **保存** stays fixed.
+When the keyboard opens, the form adds bottom padding equal to the keyboard height. Each of the
+three cards reports its `onLayout` y position. Focusing any input in a card scrolls to that card's
+top, not merely the input, so the entire section stays visible above the keyboard. It does not
+rely on Android's native keyboard-scroll helper (which did not work in Expo Go) nor jump to the
+form bottom. The top-right **保存** stays fixed.
+
+## Renewal reminders
+
+- Toggle **续费提醒** in Settings. The first time, the app requests system notification permission.
+- Reminders are scheduled locally for 7, 3, 1 and 0 days before each active renewal, at 09:00
+  device-local time, for the next 120 days (maximum 50 pending notifications).
+- Schedule is rebuilt when the app opens and after subscription changes; nothing is sent to a
+  server.
+- **发送测试通知（3 秒后）** verifies the permission/channel quickly.
+- On Android 13+ allow notifications; some OEMs also need “allow background activity” for reliable
+  delivery. Expo Go can display local notifications, but a development build is required later for
+  production notification behaviour.
+
+## Import
+
+![Import preview](screenshot-mobile-import.png)
+
+- Settings → **打开导入**.
+- Paste a receipt email or pick a CSV/JSON file. Parsing and de-duplication happen on the phone.
+- Preview rows are selected by default except likely duplicates; the header shows **导入 N**.
+- Files must be UTF-8 and under 2 MB. CSV headers are the same as the web importer; JSON accepts a
+  SubBook backup or an array of objects.
+- Preview does not edit fields inline yet; import first, then edit the subscription in the list.
 
 ## Run it
 
@@ -86,7 +111,13 @@ If the QR opens but the bundle does not load:
 - [ ] Airplane mode: app still opens, adds, edits, deletes
 - [ ] Search by name/category/notes
 - [ ] Stats tab shows categories and 6 months
-- [ ] Keyboard does not cover the save button
+- [ ] Keyboard does not cover the save button; focusing a field shows its whole card
+- [ ] Settings → 续费提醒 asks for permission
+- [ ] Test notification appears after 3 seconds
+- [ ] Add a subscription with a near renewal date, then check the scheduled count / notification
+- [ ] Import a pasted receipt; preview shows it; import adds it
+- [ ] Import a CSV or JSON file through the system picker
+- [ ] Import the same receipt twice: the duplicate is unselected by default
 - [ ] Font size enlarged in system settings: layout does not break
 - [ ] iPad: content is centered, not stretched edge-to-edge
 - [ ] iPad rotation/multitasking: no crash
@@ -99,9 +130,13 @@ If the QR opens but the bundle does not load:
 - The root uses a hoisted pnpm node_modules layout (`node.link` config in `.npmrc`) because
   Metro/React Native do not resolve pnpm's symlinked layout reliably.
 - The app is wrapped in `SafeAreaProvider`; the tablet layout is capped at 760 px.
+- `expo-notifications` schedules local DATE triggers; `buildReminderPlan` lives in
+  `packages/core` and is unit-tested (48 core tests total).
+- `expo-document-picker` + `expo-file-system/legacy` read CSV/JSON files; the web preview uses a
+  browser file picker.
 - Android JS bundle: `expo export --platform android` succeeds. Native APK/AAB builds need
   Android SDK/Java and are deferred to Phase E.
 
 ## Next
 
-Phase D: local renewal notifications, paste/CSV import on the phone, optional sync UI.
+Account/sync UI on mobile, then the Android beta (APK/AAB, web demo, self-host Docker).

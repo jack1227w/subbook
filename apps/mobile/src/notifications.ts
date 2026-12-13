@@ -1,0 +1,114 @@
+import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
+import { buildReminderPlan, formatAmount, formatDateCN, type Subscription } from '@subbook/core';
+
+export type NotificationPermissionState = 'granted' | 'denied' | 'undetermined' | 'unsupported';
+
+const CHANNEL_ID = 'renewals';
+
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: false,
+    shouldSetBadge: false
+  })
+});
+
+async function ensureChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
+    name: '续费提醒',
+    importance: Notifications.AndroidImportance.DEFAULT,
+    sound: null
+  });
+}
+
+export async function getNotificationPermission(): Promise<NotificationPermissionState> {
+  try {
+    const permission = await Notifications.getPermissionsAsync();
+    if (permission.granted) return 'granted';
+    return permission.canAskAgain === false ? 'denied' : 'undetermined';
+  } catch {
+    return 'unsupported';
+  }
+}
+
+export async function requestNotificationPermission(): Promise<boolean> {
+  try {
+    await ensureChannel();
+    const current = await Notifications.getPermissionsAsync();
+    if (current.granted) return true;
+    if (current.canAskAgain === false) return false;
+    const requested = await Notifications.requestPermissionsAsync();
+    return requested.granted;
+  } catch {
+    return false;
+  }
+}
+
+export async function scheduleRenewalReminders(subscriptions: readonly Subscription[]): Promise<number> {
+  await ensureChannel();
+  await Notifications.cancelAllScheduledNotificationsAsync();
+
+  const plan = buildReminderPlan(subscriptions, {
+    horizonDays: 120,
+    offsets: [7, 3, 1, 0],
+    hour: 9,
+    limit: 50
+  });
+
+  let scheduled = 0;
+  for (const item of plan) {
+    const title =
+      item.offsetDays === 0 ? `${item.name} 今天续费` : `${item.name} ${item.offsetDays} 天后续费`;
+    const body = `${formatAmount(item.price, item.currency)} · ${formatDateCN(item.renewalDate)}`;
+    try {
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title,
+          body,
+          sound: false,
+          data: {
+            subscriptionId: item.subscriptionId,
+            renewalDate: item.renewalDate,
+            offsetDays: item.offsetDays
+          }
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date: new Date(item.triggerAt),
+          channelId: CHANNEL_ID
+        }
+      });
+      scheduled += 1;
+    } catch (error) {
+      console.warn('[subbook] failed to schedule reminder', error);
+    }
+  }
+  return scheduled;
+}
+
+export async function cancelRenewalReminders(): Promise<void> {
+  try {
+    await Notifications.cancelAllScheduledNotificationsAsync();
+  } catch (error) {
+    console.warn('[subbook] failed to cancel reminders', error);
+  }
+}
+
+export async function sendTestNotification(): Promise<void> {
+  await ensureChannel();
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: 'SubBook 测试通知',
+      body: '通知正常，续费提醒会在这里出现。',
+      sound: false
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds: 3,
+      channelId: CHANNEL_ID
+    }
+  });
+}

@@ -6,8 +6,9 @@ No ads. No data selling. Accounts are optional. Self-host it, or use it offline 
 
 > [中文 README](README.zh-CN.md) · [中文开发文档](docs/zh-CN/README.md)
 
-> Status: **Phase C — mobile core.** The Expo app now has subscription CRUD, stats, local SQLite
-> and a tablet layout. Real-device smoke testing on the Redmi/iPad is the remaining gate. Early public build.
+> Status: **Phase D — mobile notifications + import.** The Expo app has local renewal reminders,
+> receipt/CSV/JSON import, subscription CRUD and offline SQLite. Real-device checks for
+> notifications and the file picker are the remaining gate. Early public build.
 
 ![SubBook web app](docs/screenshot-app.png)
 
@@ -31,10 +32,11 @@ Most trackers are mobile-only, US-bank-first, or closed source. SubBook aims to 
 | Accounts + versioned sync, conflict handling, history restore | ✅ 10 sync tests + Chrome E2E |
 | Fastify API with SQLite, health check and self-host config | ✅ 15 tests |
 | Android / iOS app (Expo): CRUD, stats, SQLite, offline | 🧪 built; Redmi/iPad smoke test pending |
-| Local renewal notifications | ⏳ Phase D, Week 5 |
+| Mobile import: pasted receipt, CSV/JSON file, preview/dedupe | 🧪 built; device picker test pending |
+| Local renewal reminders: 7/3/1/0 days at 09:00 | 🧪 built; device notification test pending |
 | Self-host Docker image | 🧪 config included, not tested yet |
 
-All automated tests: **75** (44 domain + 16 importers + 15 server).
+All automated tests: **79** (48 domain + 16 importers + 15 server).
 
 ## Import subscriptions
 
@@ -52,11 +54,11 @@ restored as a new version.
 
 Read the [sync guide](docs/sync.md) — includes the API, self-hosting and security notes.
 
-## Mobile app (Phase C)
+## Mobile app (Phase D)
 
 The Expo app reuses the same domain core and stores data in SQLite. It has subscription CRUD,
-search, stats, a settings tab, and a centered tablet layout. Import, sync UI and notifications
-land in Phase D.
+search, stats, a centered tablet layout, pasted-receipt/CSV/JSON import and local renewal reminders
+(7/3/1/0 days before renewal at 09:00, scheduled on the device). The account/sync UI is next.
 
 ![SubBook mobile](docs/screenshot-mobile.png)
 

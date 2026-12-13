@@ -28,6 +28,16 @@ All notable changes to SubBook are documented here.
   history restore.
 - Account/sync guide (EN/ZH) and sync screenshot.
 
+### Added — Phase D (mobile notifications + import)
+
+- Core reminder planner (`buildReminderPlan`) for the next 120 days, 7/3/1/0 days before renewal at
+  09:00 local time, capped at 50 notifications; 4 new core tests (48 total).
+- `expo-notifications` local scheduling, Android channel, permission flow, settings toggle, scheduled
+  count and a 3-second test notification.
+- Mobile import sheet: paste a receipt or pick CSV/JSON with `expo-document-picker` +
+  `expo-file-system`, preview candidates, detect duplicates, bulk import.
+- Settings cards for renewal reminders and import; notification/import run entirely on-device.
+
 ### Added — Phase C (mobile core)
 
 - Expo SDK 58 / React Native 0.88 app (`apps/mobile`) with subscription CRUD, search, pause/delete,

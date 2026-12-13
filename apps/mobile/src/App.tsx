@@ -41,7 +41,16 @@ import {
   type AppState,
   type Subscription
 } from '@subbook/core';
-import { clearLocalState, loadState, saveState } from './db';
+import ImportSheet from './ImportSheet';
+import { clearLocalState, getSetting, loadState, saveState, setSetting } from './db';
+import {
+  cancelRenewalReminders,
+  getNotificationPermission,
+  requestNotificationPermission,
+  scheduleRenewalReminders,
+  sendTestNotification,
+  type NotificationPermissionState
+} from './notifications';
 import { colors, radius } from './theme';
 
 type Tab = 'subscriptions' | 'stats' | 'settings';
@@ -104,10 +113,18 @@ function Main() {
   const [tab, setTab] = useState<Tab>('subscriptions');
   const [query, setQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [editing, setEditing] = useState<Subscription | null>(null);
   const [form, setForm] = useState<FormValues>(defaultForm);
   const [errors, setErrors] = useState<string[]>([]);
   const [notice, setNotice] = useState('');
+  const [notificationsEnabled, setNotificationsEnabled] = useState(
+    () => getSetting('notifications.enabled') === '1'
+  );
+  const [notificationPermission, setNotificationPermission] =
+    useState<NotificationPermissionState>('undetermined');
+  const [notificationBusy, setNotificationBusy] = useState(false);
+  const [scheduledCount, setScheduledCount] = useState<number | null>(null);
   const { width } = useWindowDimensions();
   const wide = width >= 720;
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -153,6 +170,77 @@ function Main() {
       hide.remove();
     };
   }, []);
+
+  useEffect(() => {
+    void getNotificationPermission().then(setNotificationPermission);
+  }, []);
+
+  useEffect(() => {
+    if (!notificationsEnabled) return;
+    const timer = setTimeout(() => {
+      void (async () => {
+        const permission = await getNotificationPermission();
+        setNotificationPermission(permission);
+        if (permission === 'denied' || permission === 'unsupported') {
+          setNotificationsEnabled(false);
+          setSetting('notifications.enabled', null);
+          return;
+        }
+        const count = await scheduleRenewalReminders(state.subscriptions);
+        setScheduledCount(count);
+      })();
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [notificationsEnabled, state.subscriptions]);
+
+  const toggleNotifications = async (next: boolean) => {
+    if (notificationBusy) return;
+    setNotificationBusy(true);
+    try {
+      if (!next) {
+        setNotificationsEnabled(false);
+        setSetting('notifications.enabled', null);
+        setScheduledCount(null);
+        await cancelRenewalReminders();
+        setNotice('已关闭续费提醒');
+        return;
+      }
+      const granted = await requestNotificationPermission();
+      const permission = await getNotificationPermission();
+      setNotificationPermission(permission);
+      if (!granted) {
+        setNotificationsEnabled(false);
+        setSetting('notifications.enabled', null);
+        Alert.alert('通知权限没有开启', '请到系统设置里允许 SubBook 发送通知，再回来打开这个开关。');
+        return;
+      }
+      setNotificationsEnabled(true);
+      setSetting('notifications.enabled', '1');
+      const count = await scheduleRenewalReminders(state.subscriptions);
+      setScheduledCount(count);
+      setNotice(`续费提醒已开启，排了 ${count} 条`);
+    } finally {
+      setNotificationBusy(false);
+    }
+  };
+
+  const sendTest = async () => {
+    if (notificationBusy) return;
+    setNotificationBusy(true);
+    try {
+      const granted = await requestNotificationPermission();
+      if (!granted) {
+        Alert.alert('通知权限没有开启', '请到系统设置里允许 SubBook 发送通知。');
+        return;
+      }
+      await sendTestNotification();
+      setNotice('测试通知会在 3 秒后出现');
+    } catch {
+      Alert.alert('测试通知发送失败', '请检查系统通知权限后再试。');
+    } finally {
+      setNotificationBusy(false);
+    }
+  };
 
   const revealSection = (section: 'basic' | 'billing' | 'category') => {
     // Scroll to the top of the card that contains the focused input, so the
@@ -257,6 +345,13 @@ function Main() {
         }
       }
     ]);
+  };
+
+  const importCandidates = (candidates: Parameters<typeof newSubscription>[0][]) => {
+    const created = candidates.map((candidate) => newSubscription(candidate));
+    setState((current) => ({ ...current, subscriptions: [...current.subscriptions, ...created] }));
+    setImportOpen(false);
+    setNotice(`已导入 ${created.length} 个订阅`);
   };
 
   const resetData = () => {
@@ -549,12 +644,67 @@ function Main() {
               </View>
 
               <View style={styles.panel}>
+                <View style={styles.settingsHead}>
+                  <View style={styles.settingsHeadText}>
+                    <Text style={styles.panelTitle}>续费提醒</Text>
+                    <Text style={styles.settingsText}>
+                      续费前 7 / 3 / 1 / 0 天的早上 9:00 提醒；只在这台手机上本地发送。
+                    </Text>
+                  </View>
+                  <Switch
+                    value={notificationsEnabled}
+                    onValueChange={(value) => void toggleNotifications(value)}
+                    disabled={notificationBusy}
+                    trackColor={{ false: colors.lineStrong, true: colors.accent }}
+                    thumbColor="#FFFFFF"
+                  />
+                </View>
+                <Text style={styles.notificationMeta}>
+                  系统权限：
+                  {notificationPermission === 'granted'
+                    ? '已允许'
+                    : notificationPermission === 'denied'
+                      ? '已拒绝'
+                      : notificationPermission === 'unsupported'
+                        ? '当前环境不支持'
+                        : '未决定'}
+                  {scheduledCount !== null ? ` · 已排 ${scheduledCount} 条` : ''}
+                </Text>
+                {notificationsEnabled && (
+                  <Pressable
+                    style={({ pressed }) => [styles.testButton, pressed && styles.pressed]}
+                    onPress={() => void sendTest()}
+                    disabled={notificationBusy}
+                  >
+                    <Text style={styles.ghostButtonText}>
+                      {notificationBusy ? '处理中…' : '发送测试通知（3 秒后）'}
+                    </Text>
+                  </Pressable>
+                )}
+              </View>
+
+              <View style={styles.panel}>
+                <Text style={styles.panelTitle}>导入订阅</Text>
+                <Text style={styles.settingsText}>
+                  粘贴收据邮件，或导入 CSV/JSON 备份。解析和去重都在手机本地完成。
+                </Text>
+                <View style={styles.settingsActions}>
+                  <Pressable
+                    style={({ pressed }) => [styles.ghostButton, pressed && styles.pressed]}
+                    onPress={() => setImportOpen(true)}
+                  >
+                    <Text style={styles.ghostButtonText}>打开导入</Text>
+                  </Pressable>
+                </View>
+              </View>
+
+              <View style={styles.panel}>
                 <Text style={styles.panelTitle}>账号与同步</Text>
                 <Text style={styles.settingsText}>
-                  手机端的登录和同步放在下一阶段接入。现在完全不联网，也不会把收据或订阅上传。
+                  手机端的登录和同步放在下一阶段接入。现在的收据导入和续费提醒都在本机完成，不上传数据。
                 </Text>
                 <View style={styles.comingSoon}>
-                  <Text style={styles.comingSoonText}>下一阶段：账号、同步、手机导入、通知</Text>
+                  <Text style={styles.comingSoonText}>下一阶段：账号、同步、云备份</Text>
                 </View>
               </View>
 
@@ -806,6 +956,14 @@ function Main() {
             </View>
           </SafeAreaView>
         </Modal>
+
+        {importOpen && (
+          <ImportSheet
+            subscriptions={state.subscriptions}
+            onImport={importCandidates}
+            onClose={() => setImportOpen(false)}
+          />
+        )}
       </View>
     </SafeAreaView>
   );
@@ -1037,6 +1195,18 @@ const styles = StyleSheet.create({
   monthLabel: { color: colors.muted, fontSize: 8.5, marginTop: 5 },
   monthLabelNow: { color: colors.accent, fontWeight: '700' },
   settingsText: { color: colors.muted, fontSize: 11, lineHeight: 17, marginTop: 5 },
+  settingsHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  settingsHeadText: { flex: 1 },
+  notificationMeta: { color: colors.faint, fontSize: 9.5, marginTop: 9 },
+  testButton: {
+    alignSelf: 'flex-start',
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 9,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    marginTop: 10
+  },
   settingsActions: { flexDirection: 'row', gap: 8, marginTop: 12 },
   ghostButton: {
     borderWidth: 1,

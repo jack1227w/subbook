@@ -13,6 +13,10 @@ function getDatabase(): SQLite.SQLiteDatabase {
         json TEXT NOT NULL,
         updated_at TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS app_settings (
+        key TEXT PRIMARY KEY NOT NULL,
+        value TEXT NOT NULL
+      );
     `);
   }
   return database;
@@ -40,6 +44,36 @@ export function saveState(state: AppState): void {
     );
   } catch (error) {
     console.warn('[subbook] failed to save local state', error);
+  }
+}
+
+export function getSetting(key: string): string | null {
+  try {
+    const row = getDatabase().getFirstSync<{ value: string }>(
+      'SELECT value FROM app_settings WHERE key = ?',
+      key
+    );
+    return row?.value ?? null;
+  } catch (error) {
+    console.warn('[subbook] failed to read setting', error);
+    return null;
+  }
+}
+
+export function setSetting(key: string, value: string | null): void {
+  try {
+    if (value === null) {
+      getDatabase().runSync('DELETE FROM app_settings WHERE key = ?', key);
+    } else {
+      getDatabase().runSync(
+        `INSERT INTO app_settings (key, value) VALUES (?, ?)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+        key,
+        value
+      );
+    }
+  } catch (error) {
+    console.warn('[subbook] failed to save setting', error);
   }
 }
 
