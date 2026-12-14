@@ -97,6 +97,10 @@ All notable changes to SubBook are documented here.
 - Docker Compose self-host verified on OrbStack/Docker 29.8.2: image build, health check, account
   registration, document upload, CORS PUT and SQLite persistence across a container restart.
 - Named `subbook-data` volume; `.dockerignore` excludes Android/web build output.
+- GitHub Pages workflow: Vite base `/subbook/`, SPA fallback, demo mode (`?demo=1`) with sample data,
+  local-only banner and reset; sync hidden in demo mode.
+- GitHub repo `jack1227w/subbook`, live demo at `https://jack1227w.github.io/subbook/?demo=1`.
+- `v0.1.0-beta.1` GitHub Release with the Android APK and release notes.
 
 ## [0.1.0] — 2026-12-03
 
