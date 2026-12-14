@@ -27,3 +27,4 @@ services:
 
 volumes:
   subbook-data:
+    name: subbook-data

@@ -6,9 +6,9 @@ No ads. No data selling. Accounts are optional. Self-host it, or use it offline 
 
 > [中文 README](README.zh-CN.md) · [中文开发文档](docs/zh-CN/README.md)
 
-> Status: **Phase E — Android beta APK built.** A standalone release APK (debug-signed, HTTP allowed
-> for LAN testing) is ready to install on the Redmi; Expo Go is no longer required for device tests.
-> Next: web demo, Docker self-host, external testers. Early public build.
+> Status: **Phase E — Android beta + Docker self-host verified.** A standalone release APK
+> (debug-signed, HTTP allowed for LAN testing) installed and passed on the Redmi; the Compose stack
+> builds, passes its health check and keeps data across restarts. Next: web demo and external testers.
 
 ![SubBook web app](docs/screenshot-app.png)
 
@@ -36,7 +36,7 @@ Most trackers are mobile-only, US-bank-first, or closed source. SubBook aims to 
 | Mobile import: pasted receipt, CSV/JSON file, preview/dedupe | ✅ Redmi tested |
 | Mobile accounts + self-hosted sync, conflict/history | ✅ Redmi tested |
 | Local renewal reminders: 7/3/1/0 days at 09:00 | ✅ Redmi tested |
-| Self-host Docker image | 🧪 config included, not tested yet |
+| Self-host Docker image | ✅ built, health + persistence tested |
 
 All automated tests: **80** (48 domain + 16 importers + 16 server).
 
@@ -124,7 +124,7 @@ pnpm build
 apps/
   server/          Fastify + node:sqlite API
   web/             React + Vite local-first app
-  mobile/          Expo app (coming)
+  mobile/          Expo app (Android beta APK, iOS later)
 packages/
   core/            Framework-free domain logic, shared by all clients
   importers/       Receipt / CSV / JSON parsers and de-duplication
@@ -141,11 +141,13 @@ That makes it shared by the web app, the mobile app and the server, and easy to 
 ## Self-host
 
 ```bash
-docker compose -f infra/docker-compose.yml up --build
-# http://127.0.0.1:8787/api/health
+docker compose -f infra/docker-compose.yml up --build -d
+curl http://127.0.0.1:8787/api/health
 ```
 
-The container stores SQLite data in the `subbook-data` volume.
+The container stores SQLite data in the named `subbook-data` volume. Tested on OrbStack 2.2.5 /
+Docker 29.8.2: build, health check, account registration, document upload and data after a restart.
+See the [self-hosting guide](docs/self-hosting.md) for backup, upgrade and HTTPS notes.
 Docker is not required for development; the server can run directly with Node.js.
 
 ## Roadmap
@@ -153,7 +155,7 @@ Docker is not required for development; the server can run directly with Node.js
 - **Week 1** — monorepo, typed core, API skeleton, CI, web preview (this commit)
 - **Week 2–3** — accounts (optional), sync, import/export, real dashboard
 - **Week 4–5** — Expo mobile app, offline SQLite, local notifications
-- **Week 6** — Android APK, web demo, first public release
+- **Week 6** — Android beta APK, Docker self-host, web demo, first public release
 - **Next** — iOS TestFlight, import from CSV/receipts, desktop via Tauri
 
 No paid tier is planned. If the project becomes useful, donations or a hosted demo may follow.

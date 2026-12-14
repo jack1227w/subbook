@@ -6,9 +6,9 @@
 
 > [English README](README.md) · [中文开发文档](docs/zh-CN/README.md)
 
-> 状态：**阶段 E —— Android Beta APK 已生成**。独立 release APK（debug 签名、允许局域网 HTTP）
-> 已准备好在红米安装；设备测试不再依赖 Expo Go。下一步：Web demo、自托管 Docker、外部测试用户。
-> 这是早期公开版本，不是完成品。
+> 状态：**阶段 E —— Android Beta + Docker 自托管已验证**。独立 release APK（debug 签名、
+> 允许局域网 HTTP）已在红米安装通过；Compose 能构建、健康检查通过、重启后数据保留。
+> 下一步：Web demo、外部测试用户。这是早期公开版本，不是完成品。
 
 ![SubBook Web App](docs/screenshot-app.png)
 
@@ -36,7 +36,7 @@ AI 工具、流媒体、云存储、音乐、软件会员……订阅越来越�
 | 手机导入：粘贴收据、CSV/JSON 文件、预览去重 | ✅ 红米已验证 |
 | 手机账号 + 自托管同步、冲突/历史 | ✅ 红米已验证 |
 | 本地续费提醒：提前 7/3/1/0 天，早上 09:00 | ✅ 红米已验证 |
-| 自托管 Docker 镜像 | 🧪 配置已写，尚未实测 |
+| 自托管 Docker 镜像 | ✅ 已构建，健康检查 + 持久化实测通过 |
 
 自动化测试合计 **80** 个（48 领域 + 16 导入 + 16 服务端）。
 
@@ -120,7 +120,7 @@ pnpm build
 apps/
   server/          Fastify + node:sqlite API
   web/             React + Vite 本地优先 App
-  mobile/          Expo App（即将加入）
+  mobile/          Expo App（Android Beta APK，iOS 后续）
 packages/
   core/            框架无关的领域逻辑，所有端共享
   importers/       收据 / CSV / JSON 解析与去重
@@ -136,18 +136,20 @@ docs/
 ## 自托管
 
 ```bash
-docker compose -f infra/docker-compose.yml up --build
-# http://127.0.0.1:8787/api/health
+docker compose -f infra/docker-compose.yml up --build -d
+curl http://127.0.0.1:8787/api/health
 ```
 
-SQLite 数据存在 `subbook-data` volume 里。开发时不装 Docker 也能直接跑 Node。
+SQLite 数据存在命名 volume `subbook-data` 里。已在 OrbStack 2.2.5 / Docker 29.8.2 实测：构建、
+健康检查、注册、上传文档、重启后数据保留。备份、升级和 HTTPS 见
+[自托管说明](docs/zh-CN/self-hosting.md)。开发时不装 Docker 也能直接跑 Node。
 
 ## 路线图
 
 - **第 1 周**：monorepo、类型化核心、API 骨架、CI、Web 预览
 - **第 2–3 周**：可选账号、同步、导入导出、真正的仪表盘
 - **第 4–5 周**：Expo 手机 App、离线 SQLite、本地提醒
-- **第 6 周**：Android APK、Web demo、第一个公开版本
+- **第 6 周**：Android Beta APK、Docker 自托管、Web demo、第一个公开版本
 - **之后**：iOS TestFlight、CSV/收据导入、Tauri 桌面端
 
 暂无付费计划；如果项目有用，以后可能接受捐赠或提供托管 demo。

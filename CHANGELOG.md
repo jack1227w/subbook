@@ -94,6 +94,9 @@ All notable changes to SubBook are documented here.
 - Beta-only cleartext HTTP config plugin so the app can sync to `http://<Mac-LAN-IP>:8787`.
 - Android build guide (EN/ZH); generated native project stays out of git.
 - Beta APK installed and opened successfully on the Redmi (standalone, no Expo Go).
+- Docker Compose self-host verified on OrbStack/Docker 29.8.2: image build, health check, account
+  registration, document upload, CORS PUT and SQLite persistence across a container restart.
+- Named `subbook-data` volume; `.dockerignore` excludes Android/web build output.
 
 ## [0.1.0] — 2026-12-03
 
