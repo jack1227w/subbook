@@ -7,7 +7,7 @@
 > [English README](README.md) · [中文开发文档](docs/zh-CN/README.md)
 
 > 状态：**阶段 E —— Android Beta APK 已生成**。独立 release APK（debug 签名、允许局域网 HTTP）
-> 已准备好在红米安装；设备测试不再依赖 Expo Go。下一步：验收 APK，再做 Web demo 和自托管 Docker。
+> 已准备好在红米安装；设备测试不再依赖 Expo Go。下一步：Web demo、自托管 Docker、外部测试用户。
 > 这是早期公开版本，不是完成品。
 
 ![SubBook Web App](docs/screenshot-app.png)
@@ -32,7 +32,7 @@ AI 工具、流媒体、云存储、音乐、软件会员……订阅越来越�
 | 账号 + 带版本同步、冲突处理、历史恢复 | ✅ 10 个同步测试 + Chrome 端到端 |
 | Fastify + SQLite API、健康检查、自托管配置 | ✅ 16 个测试 |
 | Android / iOS App（Expo）：增删改、统计、SQLite、导入、提醒、同步 | ✅ 红米已通过 Expo Go 验证 |
-| 独立 Android Beta APK（debug 签名） | 🧪 已生成；待安装验收 |
+| 独立 Android Beta APK（debug 签名） | ✅ 红米已安装验收 |
 | 手机导入：粘贴收据、CSV/JSON 文件、预览去重 | ✅ 红米已验证 |
 | 手机账号 + 自托管同步、冲突/历史 | ✅ 红米已验证 |
 | 本地续费提醒：提前 7/3/1/0 天，早上 09:00 | ✅ 红米已验证 |

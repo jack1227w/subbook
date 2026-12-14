@@ -93,6 +93,7 @@ All notable changes to SubBook are documented here.
 - Expo prebuild + Gradle `assembleRelease`; standalone APK (~72 MB, debug-signed) with embedded JS.
 - Beta-only cleartext HTTP config plugin so the app can sync to `http://<Mac-LAN-IP>:8787`.
 - Android build guide (EN/ZH); generated native project stays out of git.
+- Beta APK installed and opened successfully on the Redmi (standalone, no Expo Go).
 
 ## [0.1.0] — 2026-12-03
 

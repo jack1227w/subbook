@@ -8,7 +8,7 @@ No ads. No data selling. Accounts are optional. Self-host it, or use it offline 
 
 > Status: **Phase E — Android beta APK built.** A standalone release APK (debug-signed, HTTP allowed
 > for LAN testing) is ready to install on the Redmi; Expo Go is no longer required for device tests.
-> Next: verify the APK, then web demo + self-host Docker. Early public build.
+> Next: web demo, Docker self-host, external testers. Early public build.
 
 ![SubBook web app](docs/screenshot-app.png)
 
@@ -32,7 +32,7 @@ Most trackers are mobile-only, US-bank-first, or closed source. SubBook aims to 
 | Accounts + versioned sync, conflict handling, history restore | ✅ 10 sync tests + Chrome E2E |
 | Fastify API with SQLite, health check and self-host config | ✅ 16 tests |
 | Android / iOS app (Expo): CRUD, stats, SQLite, import, reminders, sync | ✅ Redmi tested via Expo Go |
-| Standalone Android beta APK (debug-signed) | 🧪 built; install/test pending |
+| Standalone Android beta APK (debug-signed) | ✅ installed and tested on Redmi |
 | Mobile import: pasted receipt, CSV/JSON file, preview/dedupe | ✅ Redmi tested |
 | Mobile accounts + self-hosted sync, conflict/history | ✅ Redmi tested |
 | Local renewal reminders: 7/3/1/0 days at 09:00 | ✅ Redmi tested |

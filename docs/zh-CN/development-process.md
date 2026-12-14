@@ -158,7 +158,7 @@
 
 ---
 
-### 阶段 E —— Android Beta + Web Demo（第 6 周）🧪 APK 已生成，待安装验收
+### 阶段 E —— Android Beta + Web Demo（第 6 周）🧪 APK 已验证，Web/Docker 待做
 
 **目标**：陌生人不用问你，也能装上或在线试用。
 
