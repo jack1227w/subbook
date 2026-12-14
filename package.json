@@ -27,5 +27,10 @@
     "turbo": "^2.11.13",
     "typescript": "5.9.3",
     "vitest": "^5.1.2"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jack1227w/subbook.git"
+  },
+  "homepage": "https://jack1227w.github.io/subbook/?demo=1"
 }

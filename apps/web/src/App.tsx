@@ -81,6 +81,7 @@ export default function App() {
 
   const sync = useCloudSync(state, setState);
   const today = useMemo(() => todayISO(), []);
+  const demoMode = useMemo(() => new URLSearchParams(window.location.search).get('demo') === '1', []);
 
   useEffect(() => {
     saveState(state);
@@ -194,6 +195,11 @@ export default function App() {
     setToast('已清空本机数据');
   };
 
+  const resetDemo = () => {
+    setState(sampleState());
+    setToast('已重置演示数据');
+  };
+
   const hasAny = state.subscriptions.length > 0;
   const syncLabel = !sync.session
     ? '仅本机'
@@ -218,15 +224,19 @@ export default function App() {
           </span>
         </div>
         <div className="top-actions">
-          <button
-            type="button"
-            className={`local-chip ${sync.session ? 'is-connected' : ''} ${sync.status === 'conflict' ? 'is-conflict' : ''}`}
-            onClick={() => setSyncOpen(true)}
-            title="账号与同步"
-          >
-            <i />
-            {syncLabel}
-          </button>
+          {demoMode ? (
+            <span className="demo-chip">演示模式</span>
+          ) : (
+            <button
+              type="button"
+              className={`local-chip ${sync.session ? 'is-connected' : ''} ${sync.status === 'conflict' ? 'is-conflict' : ''}`}
+              onClick={() => setSyncOpen(true)}
+              title="账号与同步"
+            >
+              <i />
+              {syncLabel}
+            </button>
+          )}
           <button type="button" className="button ghost" onClick={() => setImportOpen(true)}>
             <UploadIcon /> 导入
           </button>
@@ -235,6 +245,15 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      {demoMode ? (
+        <div className="demo-banner">
+          <span>这是交互演示：示例数据只保存在当前浏览器，不会上传。</span>
+          <button type="button" className="link-button" onClick={resetDemo}>
+            重置示例
+          </button>
+        </div>
+      ) : null}
 
       <main>
         <section className="page-heading">
@@ -246,8 +265,8 @@ export default function App() {
             </p>
           </div>
           <div className="heading-note">
-            <span>数据只在这个浏览器里</span>
-            <span>还没有账号，也不需要</span>
+            <span>{demoMode ? '演示数据，刷新可重置' : '数据只在这个浏览器里'}</span>
+            <span>{demoMode ? '所有操作都在本地' : '还没有账号，也不需要'}</span>
           </div>
         </section>
 

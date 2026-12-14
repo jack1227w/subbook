@@ -5,6 +5,8 @@
 No ads. No data selling. Accounts are optional. Self-host it, or use it offline on your phone.
 
 > [中文 README](README.zh-CN.md) · [中文开发文档](docs/zh-CN/README.md)
+>
+> **Live demo (sample data, local-only):** <https://jack1227w.github.io/subbook/?demo=1> · [Source](https://github.com/jack1227w/subbook)
 
 > Status: **Phase E — Android beta + Docker self-host verified.** A standalone release APK
 > (debug-signed, HTTP allowed for LAN testing) installed and passed on the Redmi; the Compose stack
