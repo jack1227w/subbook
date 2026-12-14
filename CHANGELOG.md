@@ -100,7 +100,8 @@ All notable changes to SubBook are documented here.
 - GitHub Pages workflow: Vite base `/subbook/`, SPA fallback, demo mode (`?demo=1`) with sample data,
   local-only banner and reset; sync hidden in demo mode.
 - GitHub repo `jack1227w/subbook`, live demo at `https://jack1227w.github.io/subbook/?demo=1`.
-- `v0.1.0-beta.1` GitHub Release with the Android APK and release notes.
+- `v0.1.0-beta.1` GitHub Release published (prerelease) with the Android APK and release notes:
+  <https://github.com/jack1227w/subbook/releases/tag/v0.1.0-beta.1>.
 
 ## [0.1.0] — 2026-12-03
 

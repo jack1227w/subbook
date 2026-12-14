@@ -6,9 +6,8 @@
 
 > [English README](README.md) · [中文开发文档](docs/zh-CN/README.md)
 
-> 状态：**阶段 E —— Android Beta、Docker 自托管、GitHub Pages 演示均已验证**。独立 Beta APK
-> 已在红米通过；Compose 能构建并持久化；在线演示：<https://jack1227w.github.io/subbook/?demo=1>。
-> 下一步：外部测试用户和正式签名 AAB。这是早期公开版本，不是完成品。
+> 状态：**阶段 E —— 公开 Beta 已上线**。Android Beta APK 已发到 GitHub Releases，Web 演示在
+> GitHub Pages，Docker Compose 自托管已验证。下一步：外部测试用户、正式签名 AAB 和 iOS 构建。
 
 ![SubBook Web App](docs/screenshot-app.png)
 
@@ -38,6 +37,7 @@ AI 工具、流媒体、云存储、音乐、软件会员……订阅越来越�
 | 本地续费提醒：提前 7/3/1/0 天，早上 09:00 | ✅ 红米已验证 |
 | 自托管 Docker 镜像 | ✅ 已构建，健康检查 + 持久化实测通过 |
 | GitHub Pages Web 演示 | ✅ 已上线（示例数据，只存在浏览器） |
+| GitHub Release v0.1.0-beta.1 | ✅ 已附 APK；预发布 |
 
 自动化测试合计 **80** 个（48 领域 + 16 导入 + 16 服务端）。
 

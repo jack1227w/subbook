@@ -6,13 +6,16 @@ No ads. No data selling. Accounts are optional. Self-host it, or use it offline 
 
 > [中文 README](README.zh-CN.md) · [中文开发文档](docs/zh-CN/README.md)
 >
-> **Live demo (sample data, local-only):** <https://jack1227w.github.io/subbook/?demo=1> · [Source](https://github.com/jack1227w/subbook)
+> [![CI](https://github.com/jack1227w/subbook/actions/workflows/ci.yml/badge.svg)](https://github.com/jack1227w/subbook/actions/workflows/ci.yml)
+> [![Release](https://img.shields.io/github/v/release/jack1227w/subbook?include_prereleases&label=beta)](https://github.com/jack1227w/subbook/releases)
+>
+> **Live demo (sample data, local-only):** <https://jack1227w.github.io/subbook/?demo=1> · [Source](https://github.com/jack1227w/subbook) · [Android beta](https://github.com/jack1227w/subbook/releases/tag/v0.1.0-beta.1)
 >
 > ![SubBook web demo](docs/screenshot-web-demo.png)
 
-> Status: **Phase E — Android beta, Docker self-host and GitHub Pages demo verified.** The
-> standalone beta APK passed on the Redmi; Compose builds and persists data; the web demo is live at
-> <https://jack1227w.github.io/subbook/?demo=1>. Next: external testers and a signed AAB.
+> Status: **Phase E — public beta is live.** Android beta APK published on GitHub Releases, web
+> demo on GitHub Pages, Docker Compose self-host verified. Next: external testers, a properly signed
+> AAB and the iOS build.
 
 ![SubBook web app](docs/screenshot-app.png)
 
@@ -42,6 +45,7 @@ Most trackers are mobile-only, US-bank-first, or closed source. SubBook aims to 
 | Local renewal reminders: 7/3/1/0 days at 09:00 | ✅ Redmi tested |
 | Self-host Docker image | ✅ built, health + persistence tested |
 | GitHub Pages web demo | ✅ live (sample data, local-only) |
+| GitHub Release v0.1.0-beta.1 | ✅ APK attached; prerelease |
 
 All automated tests: **80** (48 domain + 16 importers + 16 server).
 
