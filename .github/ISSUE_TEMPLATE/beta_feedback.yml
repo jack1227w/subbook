@@ -1,0 +1,48 @@
+name: Beta feedback
+description: Report a bug or share feedback from the Android beta.
+title: '[beta] '
+labels: ['beta']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing. Do **not** include passwords, session tokens, real receipt emails, or payment details.
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: 'Redmi Note 12 / Android 14'
+    validations:
+      required: true
+  - type: input
+    id: build
+    attributes:
+      label: App build
+      description: Which release tag or version did you install?
+      placeholder: '0.1.0 beta 2 (signed) / v0.1.0-beta.2'
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Steps, expected result, actual result. Screenshots welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: answers
+    attributes:
+      label: Short feedback (optional)
+      description: |
+        1. Install/open without help? What was confusing?
+        2. Notifications and timing?
+        3. Import and sync?
+        4. One feature you would use weekly; what is missing?
+        5. Would you keep using it?
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I did not include passwords, tokens, or real personal/payment data.
+          required: true

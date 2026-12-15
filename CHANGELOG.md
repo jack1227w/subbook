@@ -102,6 +102,12 @@ All notable changes to SubBook are documented here.
 - GitHub repo `jack1227w/subbook`, live demo at `https://jack1227w.github.io/subbook/?demo=1`.
 - `v0.1.0-beta.1` GitHub Release published (prerelease) with the Android APK and release notes:
   <https://github.com/jack1227w/subbook/releases/tag/v0.1.0-beta.1>.
+- Proper upload key (`CN=SubBook`, SHA-256 `dc98620d...c5fa31`) generated with `keytool`; keystore
+  kept outside the repo. Signed release APK and Play-ready AAB built via Gradle injected signing,
+  versionCode 2.
+- `v0.1.0-beta.2` prerelease with signed APK, AAB and SHA-256 checksums; beta testers must uninstall
+  the debug-signed beta.1 first.
+- Beta tester guide and feedback issue template (EN/ZH).
 
 ## [0.1.0] — 2026-12-03
 

@@ -6,8 +6,8 @@
 
 > [English README](README.md) · [中文开发文档](docs/zh-CN/README.md)
 
-> 状态：**阶段 E —— 公开 Beta 已上线**。Android Beta APK 已发到 GitHub Releases，Web 演示在
-> GitHub Pages，Docker Compose 自托管已验证。下一步：外部测试用户、正式签名 AAB 和 iOS 构建。
+> 状态：**阶段 E —— 正式签名公开 Beta 已上线**。签名 Android APK 和 AAB 已发到 GitHub
+> Releases，Web 演示在 GitHub Pages，Docker 自托管已验证。下一步：外部测试用户；iOS 暂停。
 
 ![SubBook Web App](docs/screenshot-app.png)
 
@@ -32,12 +32,13 @@ AI 工具、流媒体、云存储、音乐、软件会员……订阅越来越�
 | Fastify + SQLite API、健康检查、自托管配置 | ✅ 16 个测试 |
 | Android / iOS App（Expo）：增删改、统计、SQLite、导入、提醒、同步 | ✅ 红米已通过 Expo Go 验证 |
 | 独立 Android Beta APK（debug 签名） | ✅ 红米已安装验收 |
+| 正式签名 Android Beta APK + AAB（v0.1.0-beta.2） | 🧪 已构建；待红米安装验收 |
 | 手机导入：粘贴收据、CSV/JSON 文件、预览去重 | ✅ 红米已验证 |
 | 手机账号 + 自托管同步、冲突/历史 | ✅ 红米已验证 |
 | 本地续费提醒：提前 7/3/1/0 天，早上 09:00 | ✅ 红米已验证 |
 | 自托管 Docker 镜像 | ✅ 已构建，健康检查 + 持久化实测通过 |
 | GitHub Pages Web 演示 | ✅ 已上线（示例数据，只存在浏览器） |
-| GitHub Release v0.1.0-beta.1 | ✅ 已附 APK；预发布 |
+| GitHub Release v0.1.0-beta.2 | 🧪 预发布；签名 APK + AAB；含测试者说明 |
 
 自动化测试合计 **80** 个（48 领域 + 16 导入 + 16 服务端）。
 
@@ -71,7 +72,9 @@ pnpm dev:mobile
 # 用 Expo Go 扫终端里的二维码
 ```
 
-看 [手机说明](docs/zh-CN/mobile.md) 里的验收清单和排错；独立 Android 包见 [Android 打包说明](docs/zh-CN/android-build.md)。
+看 [手机说明](docs/zh-CN/mobile.md) 里的验收清单和排错；独立 Android 包见 [Android 打包说明](docs/zh-CN/android-build.md)；测试者先看 [Android Beta 测试说明](docs/zh-CN/beta-testing.md)。
+
+签名 Beta 换了新密钥（`CN=SubBook`），装过旧 debug 签名 `v0.1.0-beta.1` 的测试者要先卸载，再装 `v0.1.0-beta.2`。
 
 
 ## 快速开始
