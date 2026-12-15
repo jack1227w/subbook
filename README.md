@@ -13,8 +13,9 @@ No ads. No data selling. Accounts are optional. Self-host it, or use it offline 
 >
 > ![SubBook web demo](docs/screenshot-web-demo.png)
 
-> Status: **Phase E — signed public beta is live.** The signed Android APK and AAB are on GitHub
-> Releases, the web demo is on GitHub Pages, and Docker self-host is verified. Next: external
+> Status: **Phase E — signed public beta is live.** Signed Android APK, Play-ready AAB and checksums
+> are on [GitHub Releases](https://github.com/jack1227w/subbook/releases/tag/v0.1.0-beta.2); the web
+> demo is on GitHub Pages and Docker self-host is verified. Next: install check and external
 > testers; iOS is deferred.
 
 ![SubBook web app](docs/screenshot-app.png)
@@ -40,13 +41,13 @@ Most trackers are mobile-only, US-bank-first, or closed source. SubBook aims to 
 | Fastify API with SQLite, health check and self-host config | ✅ 16 tests |
 | Android / iOS app (Expo): CRUD, stats, SQLite, import, reminders, sync | ✅ Redmi tested via Expo Go |
 | Standalone Android beta APK (debug-signed) | ✅ installed and tested on Redmi |
-| Signed Android beta APK + AAB (v0.1.0-beta.2) | 🧪 built; install check on Redmi pending |
+| Signed Android beta APK + AAB (v0.1.0-beta.2) | 🧪 published; Redmi install check pending |
 | Mobile import: pasted receipt, CSV/JSON file, preview/dedupe | ✅ Redmi tested |
 | Mobile accounts + self-hosted sync, conflict/history | ✅ Redmi tested |
 | Local renewal reminders: 7/3/1/0 days at 09:00 | ✅ Redmi tested |
 | Self-host Docker image | ✅ built, health + persistence tested |
 | GitHub Pages web demo | ✅ live (sample data, local-only) |
-| GitHub Release v0.1.0-beta.2 | 🧪 prerelease; signed APK + AAB; tester guide included |
+| GitHub Release v0.1.0-beta.2 | ✅ signed APK + AAB + checksums; prerelease |
 
 All automated tests: **80** (48 domain + 16 importers + 16 server).
 

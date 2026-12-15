@@ -108,6 +108,8 @@ All notable changes to SubBook are documented here.
 - `v0.1.0-beta.2` prerelease with signed APK, AAB and SHA-256 checksums; beta testers must uninstall
   the debug-signed beta.1 first.
 - Beta tester guide and feedback issue template (EN/ZH).
+- `v0.1.0-beta.2` prerelease published with signed APK, AAB and SHA-256 checksums:
+  <https://github.com/jack1227w/subbook/releases/tag/v0.1.0-beta.2>.
 
 ## [0.1.0] — 2026-12-03
 
