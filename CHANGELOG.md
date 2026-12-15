@@ -110,6 +110,8 @@ All notable changes to SubBook are documented here.
 - Beta tester guide and feedback issue template (EN/ZH).
 - `v0.1.0-beta.2` prerelease published with signed APK, AAB and SHA-256 checksums:
   <https://github.com/jack1227w/subbook/releases/tag/v0.1.0-beta.2>.
+- Signed APK installed successfully on the Redmi.
+- Pinned beta-tester call: <https://github.com/jack1227w/subbook/issues/1>.
 
 ## [0.1.0] — 2026-12-03
 

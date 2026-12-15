@@ -15,8 +15,8 @@ No ads. No data selling. Accounts are optional. Self-host it, or use it offline 
 
 > Status: **Phase E — signed public beta is live.** Signed Android APK, Play-ready AAB and checksums
 > are on [GitHub Releases](https://github.com/jack1227w/subbook/releases/tag/v0.1.0-beta.2); the web
-> demo is on GitHub Pages and Docker self-host is verified. Next: install check and external
-> testers; iOS is deferred.
+> demo is on GitHub Pages and Docker self-host is verified. Looking for **5–10 Android testers**:
+> see the pinned [tester issue](https://github.com/jack1227w/subbook/issues/1). iOS is deferred.
 
 ![SubBook web app](docs/screenshot-app.png)
 
@@ -41,7 +41,7 @@ Most trackers are mobile-only, US-bank-first, or closed source. SubBook aims to 
 | Fastify API with SQLite, health check and self-host config | ✅ 16 tests |
 | Android / iOS app (Expo): CRUD, stats, SQLite, import, reminders, sync | ✅ Redmi tested via Expo Go |
 | Standalone Android beta APK (debug-signed) | ✅ installed and tested on Redmi |
-| Signed Android beta APK + AAB (v0.1.0-beta.2) | 🧪 published; Redmi install check pending |
+| Signed Android beta APK + AAB (v0.1.0-beta.2) | ✅ signed APK installed on Redmi |
 | Mobile import: pasted receipt, CSV/JSON file, preview/dedupe | ✅ Redmi tested |
 | Mobile accounts + self-hosted sync, conflict/history | ✅ Redmi tested |
 | Local renewal reminders: 7/3/1/0 days at 09:00 | ✅ Redmi tested |
@@ -90,6 +90,9 @@ with the [beta testing guide](docs/beta-testing.md).
 
 The signed beta uses a new upload key (`CN=SubBook`), so testers who installed the earlier
 debug-signed `v0.1.0-beta.1` must uninstall it before installing `v0.1.0-beta.2`.
+
+Want to help test? The pinned [tester call](https://github.com/jack1227w/subbook/issues/1) has the
+download link and 15-minute checklist.
 
 ## Quickstart
 

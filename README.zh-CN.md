@@ -8,7 +8,8 @@
 
 > 状态：**阶段 E —— 正式签名公开 Beta 已上线**。签名 APK、Play-ready AAB 和校验和已在
 > [GitHub Releases](https://github.com/jack1227w/subbook/releases/tag/v0.1.0-beta.2)，Web 演示在
-> GitHub Pages，Docker 自托管已验证。下一步：安装验收和外部测试用户；iOS 暂停。
+> GitHub Pages，Docker 自托管已验证。正在找 **5–10 个 Android 测试者**：见置顶
+> [招募 Issue](https://github.com/jack1227w/subbook/issues/1)。iOS 暂停。
 
 ![SubBook Web App](docs/screenshot-app.png)
 
@@ -33,7 +34,7 @@ AI 工具、流媒体、云存储、音乐、软件会员……订阅越来越�
 | Fastify + SQLite API、健康检查、自托管配置 | ✅ 16 个测试 |
 | Android / iOS App（Expo）：增删改、统计、SQLite、导入、提醒、同步 | ✅ 红米已通过 Expo Go 验证 |
 | 独立 Android Beta APK（debug 签名） | ✅ 红米已安装验收 |
-| 正式签名 Android Beta APK + AAB（v0.1.0-beta.2） | 🧪 已发布；待红米安装验收 |
+| 正式签名 Android Beta APK + AAB（v0.1.0-beta.2） | ✅ 签名 APK 已在红米安装 |
 | 手机导入：粘贴收据、CSV/JSON 文件、预览去重 | ✅ 红米已验证 |
 | 手机账号 + 自托管同步、冲突/历史 | ✅ 红米已验证 |
 | 本地续费提醒：提前 7/3/1/0 天，早上 09:00 | ✅ 红米已验证 |
@@ -76,6 +77,8 @@ pnpm dev:mobile
 看 [手机说明](docs/zh-CN/mobile.md) 里的验收清单和排错；独立 Android 包见 [Android 打包说明](docs/zh-CN/android-build.md)；测试者先看 [Android Beta 测试说明](docs/zh-CN/beta-testing.md)。
 
 签名 Beta 换了新密钥（`CN=SubBook`），装过旧 debug 签名 `v0.1.0-beta.1` 的测试者要先卸载，再装 `v0.1.0-beta.2`。
+
+想帮忙测试？置顶的[测试者招募 Issue](https://github.com/jack1227w/subbook/issues/1) 里有下载链接和 15 分钟清单。
 
 
 ## 快速开始
