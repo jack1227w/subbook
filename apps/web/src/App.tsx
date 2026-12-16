@@ -2,12 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   categoryBreakdown,
   categoryById,
-  cycleLabel,
   filterSubs,
   formatAmount,
   formatCNY,
-  formatCompactCNY,
-  formatDateCN,
   monthlyCNY,
   newSubscription,
   projectMonths,
@@ -21,6 +18,18 @@ import {
   type SortMode,
   type Subscription
 } from '@subbook/core';
+import {
+  categoryName,
+  cycleName,
+  formatCompactMoney,
+  formatDate,
+  formatMonthLabel,
+  localizeSampleState,
+  renewalText,
+  setLocale,
+  t,
+  type Locale
+} from '@subbook/i18n';
 import type { ImportCandidate } from '@subbook/importers';
 import ImportDialog from './ImportDialog';
 import SubscriptionForm from './SubscriptionForm';
@@ -35,21 +44,15 @@ import {
   TrashIcon,
   UploadIcon
 } from './icons';
+import { applyDocumentLocale, initialLocale, persistLocale } from './locale';
 import { clearState, loadState, saveState } from './storage';
 import { useCloudSync } from './useCloudSync';
 
-const SORT_LABELS: Record<SortMode, string> = {
-  renewal: '按续费日',
-  price: '按月均价格',
-  name: '按名称',
-  created: '最近添加'
-};
-
-function initialAppState(): AppState {
+function initialAppState(locale: Locale): AppState {
   const state = loadState();
   if (state.subscriptions.length > 0) return state;
   const params = new URLSearchParams(window.location.search);
-  return params.get('demo') === '1' ? sampleState() : state;
+  return params.get('demo') === '1' ? localizeSampleState(locale, sampleState()) : state;
 }
 
 function downloadText(filename: string, content: string, mime: string) {
@@ -70,7 +73,9 @@ function hexTint(color: string, alpha: string): string {
 }
 
 export default function App() {
-  const [state, setState] = useState<AppState>(initialAppState);
+  const [locale, setLocaleState] = useState<Locale>(() => initialLocale());
+  setLocale(locale);
+  const [state, setState] = useState<AppState>(() => initialAppState(locale));
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortMode>('renewal');
   const [formOpen, setFormOpen] = useState(false);
@@ -82,6 +87,27 @@ export default function App() {
   const sync = useCloudSync(state, setState);
   const today = useMemo(() => todayISO(), []);
   const demoMode = useMemo(() => new URLSearchParams(window.location.search).get('demo') === '1', []);
+  const sortLabels: Record<SortMode, string> = {
+    renewal: t('按续费日'),
+    price: t('按月均价格'),
+    name: t('按名称'),
+    created: t('最近添加')
+  };
+
+  const changeLocale = (next: Locale) => {
+    persistLocale(next);
+    setLocaleState(next);
+    setLocale(next);
+    applyDocumentLocale(next);
+    if (demoMode) {
+      setState(localizeSampleState(next, sampleState()));
+      setToast(t('已重置演示数据'));
+    }
+  };
+
+  useEffect(() => {
+    applyDocumentLocale(locale);
+  }, [locale]);
 
   useEffect(() => {
     saveState(state);
@@ -135,16 +161,16 @@ export default function App() {
     });
     setFormOpen(false);
     setEditing(null);
-    setToast(editing ? '已更新订阅' : '已添加订阅');
+    setToast(editing ? t('已更新订阅') : t('已添加订阅'));
   };
 
   const deleteSubscription = (subscription: Subscription) => {
-    if (!window.confirm(`删除「${subscription.name}」？`)) return;
+    if (!window.confirm(t('删除「{name}」？', { name: subscription.name }))) return;
     setState((current) => ({
       ...current,
       subscriptions: current.subscriptions.filter((item) => item.id !== subscription.id)
     }));
-    setToast('已删除订阅');
+    setToast(t('已删除订阅'));
   };
 
   const toggleSubscription = (subscription: Subscription) => {
@@ -157,7 +183,7 @@ export default function App() {
           : item
       )
     }));
-    setToast(paused ? '已恢复订阅' : '已暂停订阅');
+    setToast(paused ? t('已恢复订阅') : t('已暂停订阅'));
   };
 
   const importCandidates = (candidates: ImportCandidate[]) => {
@@ -175,43 +201,43 @@ export default function App() {
     );
     setState((current) => ({ ...current, subscriptions: [...current.subscriptions, ...created] }));
     setImportOpen(false);
-    setToast(`已导入 ${created.length} 个订阅`);
+    setToast(t('已导入 {count} 个订阅', { count: created.length }));
   };
 
   const exportJson = () => {
     downloadText(`subbook-${today}.json`, JSON.stringify(state, null, 2), 'application/json');
-    setToast('已导出 JSON');
+    setToast(t('已导出 JSON'));
   };
 
   const exportCsv = () => {
     downloadText(`subbook-${today}.csv`, toCSV(state, today), 'text/csv;charset=utf-8');
-    setToast('已导出 CSV');
+    setToast(t('已导出 CSV'));
   };
 
   const resetLocalData = () => {
-    if (!window.confirm('清空本机所有订阅？这个操作不可撤销。')) return;
+    if (!window.confirm(t('清空本机所有订阅？这个操作不可撤销。'))) return;
     clearState();
     setState((current) => ({ ...current, subscriptions: [] }));
-    setToast('已清空本机数据');
+    setToast(t('已清空本机数据'));
   };
 
   const resetDemo = () => {
-    setState(sampleState());
-    setToast('已重置演示数据');
+    setState(localizeSampleState(locale, sampleState()));
+    setToast(t('已重置演示数据'));
   };
 
   const hasAny = state.subscriptions.length > 0;
   const syncLabel = !sync.session
-    ? '仅本机'
+    ? t('仅本机')
     : sync.status === 'conflict'
-      ? '同步冲突'
+      ? t('同步冲突')
       : sync.status === 'syncing'
-        ? '同步中'
+        ? t('同步中')
         : sync.status === 'error'
-          ? '同步异常'
+          ? t('同步异常')
           : sync.pending
-            ? '待同步'
-            : `已同步 v${sync.session.version}`;
+            ? t('待同步')
+            : t('已同步 v{version}', { version: sync.session.version });
 
   return (
     <div className="shell">
@@ -220,37 +246,46 @@ export default function App() {
           <span className="brand-mark">¥</span>
           <span>
             <strong>SubBook</strong>
-            <small>本地优先 · 订阅管理</small>
+            <small>{t('本地优先 · 订阅管理')}</small>
           </span>
         </div>
         <div className="top-actions">
+          <button
+            type="button"
+            className="language-toggle"
+            onClick={() => changeLocale(locale === 'zh' ? 'en' : 'zh')}
+            title={t('切换语言')}
+            aria-label={t('切换语言')}
+          >
+            {locale === 'zh' ? 'EN' : '中文'}
+          </button>
           {demoMode ? (
-            <span className="demo-chip">演示模式</span>
+            <span className="demo-chip">{t('演示模式')}</span>
           ) : (
             <button
               type="button"
               className={`local-chip ${sync.session ? 'is-connected' : ''} ${sync.status === 'conflict' ? 'is-conflict' : ''}`}
               onClick={() => setSyncOpen(true)}
-              title="账号与同步"
+              title={t('账号与同步')}
             >
               <i />
               {syncLabel}
             </button>
           )}
           <button type="button" className="button ghost" onClick={() => setImportOpen(true)}>
-            <UploadIcon /> 导入
+            <UploadIcon /> {t('导入')}
           </button>
           <button type="button" className="button primary" onClick={openAdd}>
-            <PlusIcon /> 新增订阅
+            <PlusIcon /> {t('新增订阅')}
           </button>
         </div>
       </header>
 
       {demoMode ? (
         <div className="demo-banner">
-          <span>这是交互演示：示例数据只保存在当前浏览器，不会上传。</span>
+          <span>{t('这是交互演示：示例数据只保存在当前浏览器，不会上传。')}</span>
           <button type="button" className="link-button" onClick={resetDemo}>
-            重置示例
+            {t('重置示例')}
           </button>
         </div>
       ) : null}
@@ -258,45 +293,52 @@ export default function App() {
       <main>
         <section className="page-heading">
           <div>
-            <span className="eyebrow">你的订阅</span>
-            <h1>订阅清单</h1>
+            <span className="eyebrow">{t('你的订阅')}</span>
+            <h1>{t('订阅清单')}</h1>
             <p>
-              共 {summary.totalCount} 个 · 活跃 {summary.activeCount} 个 · 每月 {formatCNY(summary.monthly)}
+              {t('共 {total} 个 · 活跃 {active} 个 · 每月 {monthly}', {
+                total: summary.totalCount,
+                active: summary.activeCount,
+                monthly: formatCNY(summary.monthly)
+              })}
             </p>
           </div>
           <div className="heading-note">
-            <span>{demoMode ? '演示数据，刷新可重置' : '数据只在这个浏览器里'}</span>
-            <span>{demoMode ? '所有操作都在本地' : '还没有账号，也不需要'}</span>
+            <span>{demoMode ? t('演示数据，刷新可重置') : t('数据只在这个浏览器里')}</span>
+            <span>{demoMode ? t('所有操作都在本地') : t('还没有账号，也不需要')}</span>
           </div>
         </section>
 
-        <section className="stats-grid" aria-label="支出概览">
+        <section className="stats-grid" aria-label={t('支出概览')}>
           <article className="stat stat-hero">
-            <span>每月支出</span>
+            <span>{t('每月支出')}</span>
             <strong>{formatCNY(summary.monthly)}</strong>
-            <small>按 {summary.activeCount} 个活跃订阅折算</small>
+            <small>{t('按 {count} 个活跃订阅折算', { count: summary.activeCount })}</small>
           </article>
           <article className="stat">
-            <span>每年支出</span>
+            <span>{t('每年支出')}</span>
             <strong>{formatCNY(summary.yearly)}</strong>
-            <small>含不同周期折算</small>
+            <small>{t('含不同周期折算')}</small>
           </article>
           <article className="stat">
-            <span>活跃订阅</span>
+            <span>{t('活跃订阅')}</span>
             <strong>{summary.activeCount}</strong>
             <small>
-              共 {summary.totalCount} 个 · 暂停 {summary.pausedCount} 个
+              {t('共 {total} 个 · 暂停 {paused} 个', {
+                total: summary.totalCount,
+                paused: summary.pausedCount
+              })}
             </small>
           </article>
           <article className="stat">
-            <span>7 天内续费</span>
+            <span>{t('7 天内续费')}</span>
             <strong>{summary.dueSoon}</strong>
             <small className={summary.overdue > 0 ? 'danger-text' : ''}>
               {summary.overdue > 0
-                ? `另有 ${summary.overdue} 个已过期`
+                ? t('另有 {overdue} 个已过期', { overdue: summary.overdue })
                 : summary.dueSoon > 0
-                  ? '记得确认扣款'
-                  : '没有要扣费的'}
+                  ? t('记得确认扣款')
+                  : t('没有要扣费的')}
             </small>
           </article>
         </section>
@@ -305,8 +347,8 @@ export default function App() {
           <section className="panel list-panel">
             <header className="panel-head">
               <div>
-                <span className="eyebrow">概览</span>
-                <h2>全部订阅</h2>
+                <span className="eyebrow">{t('概览')}</span>
+                <h2>{t('全部订阅')}</h2>
               </div>
               <div className="list-tools">
                 <label className="search-box">
@@ -314,18 +356,18 @@ export default function App() {
                   <input
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="搜索名称、分类、备注…"
-                    aria-label="搜索订阅"
+                    placeholder={t('搜索名称、分类、备注…')}
+                    aria-label={t('搜索订阅')}
                   />
                 </label>
                 <select
                   value={sort}
                   onChange={(event) => setSort(event.target.value as SortMode)}
-                  aria-label="排序"
+                  aria-label={t('排序')}
                 >
-                  {(Object.keys(SORT_LABELS) as SortMode[]).map((mode) => (
+                  {(Object.keys(sortLabels) as SortMode[]).map((mode) => (
                     <option value={mode} key={mode}>
-                      {SORT_LABELS[mode]}
+                      {sortLabels[mode]}
                     </option>
                   ))}
                 </select>
@@ -335,22 +377,22 @@ export default function App() {
             {!hasAny ? (
               <div className="empty-state">
                 <div className="empty-art">¥</div>
-                <h2>从第一笔订阅开始</h2>
-                <p>手动记一笔，或者把收据/CSV 导进来。数据只留在这个浏览器。</p>
+                <h2>{t('从第一笔订阅开始')}</h2>
+                <p>{t('手动记一笔，或者把收据/CSV 导进来。数据只留在这个浏览器。')}</p>
                 <div className="empty-actions">
                   <button type="button" className="button primary" onClick={openAdd}>
-                    <PlusIcon /> 新增订阅
+                    <PlusIcon /> {t('新增订阅')}
                   </button>
                   <button type="button" className="button ghost" onClick={() => setImportOpen(true)}>
-                    <UploadIcon /> 导入
+                    <UploadIcon /> {t('导入')}
                   </button>
                 </div>
               </div>
             ) : filtered.length === 0 ? (
               <div className="empty-state compact">
-                <h2>没有匹配的订阅</h2>
+                <h2>{t('没有匹配的订阅')}</h2>
                 <button type="button" className="link-button" onClick={() => setQuery('')}>
-                  清除搜索
+                  {t('清除搜索')}
                 </button>
               </div>
             ) : (
@@ -377,33 +419,37 @@ export default function App() {
                         className="avatar"
                         style={{ background: hexTint(category.color, '1F'), color: category.color }}
                       >
-                        {category.name.slice(0, 1)}
+                        {categoryName(subscription.category).slice(0, 1)}
                       </div>
                       <div className="row-main">
                         <div className="row-name">
                           {subscription.name}
-                          {paused && <em>已暂停</em>}
+                          {paused && <em>{t('已暂停')}</em>}
                         </div>
                         <div className="row-meta">
-                          {category.name} · {cycleLabel(subscription)}
+                          {categoryName(subscription.category)} · {cycleName(subscription)}
                           {subscription.notes ? ` · ${subscription.notes}` : ''}
                         </div>
                       </div>
                       <div className="row-price">
                         <strong>{formatAmount(subscription.price, subscription.currency)}</strong>
-                        <span>≈ {formatCNY(monthlyCNY(subscription, state.currencies))}/月</span>
+                        <span>
+                          {t('≈ {amount}/月', {
+                            amount: formatCNY(monthlyCNY(subscription, state.currencies))
+                          })}
+                        </span>
                       </div>
                       <div className="row-renew">
                         <span className={renewal.tone === 'danger' ? 'danger-text' : ''}>
-                          {formatDateCN(subscription.nextDate, today)}
+                          {formatDate(subscription.nextDate, today)}
                         </span>
-                        <em className={`badge ${renewal.tone}`}>{renewal.text}</em>
+                        <em className={`badge ${renewal.tone}`}>{renewalText(subscription, today)}</em>
                       </div>
                       <div className="row-actions">
                         <button
                           type="button"
-                          title="编辑"
-                          aria-label={`编辑 ${subscription.name}`}
+                          title={t('编辑')}
+                          aria-label={t('编辑 {name}', { name: subscription.name })}
                           onClick={(event) => {
                             event.stopPropagation();
                             openEdit(subscription);
@@ -413,8 +459,8 @@ export default function App() {
                         </button>
                         <button
                           type="button"
-                          title={paused ? '恢复' : '暂停'}
-                          aria-label={paused ? '恢复订阅' : '暂停订阅'}
+                          title={paused ? t('恢复') : t('暂停')}
+                          aria-label={paused ? t('恢复订阅') : t('暂停订阅')}
                           onClick={(event) => {
                             event.stopPropagation();
                             toggleSubscription(subscription);
@@ -424,8 +470,8 @@ export default function App() {
                         </button>
                         <button
                           type="button"
-                          title="删除"
-                          aria-label={`删除 ${subscription.name}`}
+                          title={t('删除')}
+                          aria-label={t('删除 {name}', { name: subscription.name })}
                           onClick={(event) => {
                             event.stopPropagation();
                             deleteSubscription(subscription);
@@ -444,17 +490,17 @@ export default function App() {
           <aside className="side-panels">
             <section className="panel">
               <header className="panel-head compact-head">
-                <h2>分类占比</h2>
-                <span className="muted">按每月折算</span>
+                <h2>{t('分类占比')}</h2>
+                <span className="muted">{t('按每月折算')}</span>
               </header>
               {categories.list.length === 0 ? (
-                <p className="panel-empty">还没有活跃订阅</p>
+                <p className="panel-empty">{t('还没有活跃订阅')}</p>
               ) : (
                 <div className="category-list">
                   {categories.list.map((category) => (
                     <div className="category-row" key={category.id}>
                       <span className="dot" style={{ background: category.color }} />
-                      <span className="category-name">{category.name}</span>
+                      <span className="category-name">{categoryName(category.id)}</span>
                       <span className="category-amount">{formatCNY(category.monthly)}</span>
                       <span className="category-pct">{category.pct.toFixed(0)}%</span>
                       <span className="category-track">
@@ -463,7 +509,7 @@ export default function App() {
                     </div>
                   ))}
                   <div className="category-total">
-                    <span>每月合计</span>
+                    <span>{t('每月合计')}</span>
                     <strong>{formatCNY(categories.total)}</strong>
                   </div>
                 </div>
@@ -472,18 +518,18 @@ export default function App() {
 
             <section className="panel">
               <header className="panel-head compact-head">
-                <h2>未来 6 个月</h2>
-                <span className="muted">按续费日估算</span>
+                <h2>{t('未来 6 个月')}</h2>
+                <span className="muted">{t('按续费日估算')}</span>
               </header>
               <div className="months">
                 {months.map((month, index) => (
                   <div
                     className={`month ${index === 0 ? 'is-now' : ''}`}
                     key={month.key}
-                    title={`${month.label} · ${formatCNY(month.amount)}`}
+                    title={`${formatMonthLabel(month.key)} · ${formatCNY(month.amount)}`}
                   >
                     <span className="month-value">
-                      {month.amount > 0 ? formatCompactCNY(month.amount) : ''}
+                      {month.amount > 0 ? formatCompactMoney(month.amount) : ''}
                     </span>
                     <span className="month-track">
                       <i
@@ -492,12 +538,15 @@ export default function App() {
                         }}
                       />
                     </span>
-                    <span className="month-label">{month.label}</span>
+                    <span className="month-label">{formatMonthLabel(month.key)}</span>
                   </div>
                 ))}
               </div>
               <p className="panel-foot">
-                合计 {formatCNY(monthTotal)} · 月均 {formatCNY(monthTotal / months.length)}
+                {t('合计 {total} · 月均 {average}', {
+                  total: formatCNY(monthTotal),
+                  average: formatCNY(monthTotal / months.length)
+                })}
               </p>
             </section>
           </aside>
@@ -507,18 +556,18 @@ export default function App() {
       <footer className="app-footer">
         <span>
           {sync.session
-            ? `已连接 ${sync.session.email} · 本地优先`
-            : '本地优先 · 数据只保存在这个浏览器 · 还没有账号/同步'}
+            ? t('已连接 {email} · 本地优先', { email: sync.session.email })
+            : t('本地优先 · 数据只保存在这个浏览器 · 还没有账号/同步')}
         </span>
         <div className="footer-actions">
           <button type="button" className="link-button" onClick={exportJson}>
-            <DownloadIcon /> 导出 JSON
+            <DownloadIcon /> {t('导出 JSON')}
           </button>
           <button type="button" className="link-button" onClick={exportCsv}>
-            <DownloadIcon /> 导出 CSV
+            <DownloadIcon /> {t('导出 CSV')}
           </button>
           <button type="button" className="link-button danger-link" onClick={resetLocalData}>
-            清空本机数据
+            {t('清空本机数据')}
           </button>
         </div>
       </footer>

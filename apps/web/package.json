@@ -12,7 +12,8 @@
   "dependencies": {
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "@subbook/importers": "workspace:*"
+    "@subbook/importers": "workspace:*",
+    "@subbook/i18n": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

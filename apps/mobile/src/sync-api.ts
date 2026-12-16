@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 import type { AppState } from '@subbook/core';
+import { t } from '@subbook/i18n';
 
 export interface AuthResponse {
   token: string;
@@ -85,7 +86,7 @@ async function request<T>(
   if (!response.ok) {
     throw new ApiError(
       response.status,
-      String(payload?.message ?? '同步请求失败'),
+      t(String(payload?.message ?? '同步请求失败')),
       String(payload?.error ?? 'http_error'),
       payload?.server as CloudSnapshot | undefined
     );

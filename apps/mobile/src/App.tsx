@@ -25,12 +25,9 @@ import {
   addMonthsISO,
   categoryBreakdown,
   categoryById,
-  cycleLabel,
   filterSubs,
   formatAmount,
   formatCNY,
-  formatCompactCNY,
-  formatDateCN,
   monthlyCNY,
   newSubscription,
   parseISO,
@@ -43,6 +40,17 @@ import {
   type AppState,
   type Subscription
 } from '@subbook/core';
+import {
+  categoryName,
+  cycleName,
+  formatCompactMoney,
+  formatDate,
+  formatMonthLabel,
+  renewalText,
+  setLocale,
+  t,
+  type Locale
+} from '@subbook/i18n';
 import ImportSheet from './ImportSheet';
 import SyncSheet, { SyncConflictSheet } from './SyncSheet';
 import { clearLocalState, getSetting, loadState, saveState, setSetting } from './db';
@@ -55,6 +63,7 @@ import {
   sendTestNotification,
   type NotificationPermissionState
 } from './notifications';
+import { initialLocale, persistLocale } from './locale';
 import { colors, radius } from './theme';
 
 type Tab = 'subscriptions' | 'stats' | 'settings';
@@ -113,6 +122,8 @@ export default function App() {
 }
 
 function Main() {
+  const [locale, setLocaleState] = useState<Locale>(() => initialLocale());
+  setLocale(locale);
   const [state, setState] = useState<AppState>(loadState);
   const [tab, setTab] = useState<Tab>('subscriptions');
   const [query, setQuery] = useState('');
@@ -189,7 +200,7 @@ function Main() {
 
   const openSystemNotificationSettings = () => {
     Linking.openSettings().catch(() => {
-      Alert.alert('打不开系统设置', '请手动到系统设置里找到 Expo Go，打开通知权限。');
+      Alert.alert(t('打不开系统设置'), t('请手动到系统设置里找到 SubBook，打开通知权限。'));
     });
   };
 
@@ -209,7 +220,7 @@ function Main() {
       })();
     }, 900);
     return () => clearTimeout(timer);
-  }, [notificationsEnabled, state.subscriptions]);
+  }, [notificationsEnabled, state.subscriptions, locale]);
 
   const toggleNotifications = async (next: boolean) => {
     if (notificationBusy) return;
@@ -220,7 +231,7 @@ function Main() {
         setSetting('notifications.enabled', null);
         setScheduledCount(null);
         await cancelRenewalReminders();
-        setNotice('已关闭续费提醒');
+        setNotice(t('已关闭续费提醒'));
         return;
       }
       const granted = await requestNotificationPermission();
@@ -229,25 +240,21 @@ function Main() {
       if (!granted) {
         setNotificationsEnabled(false);
         setSetting('notifications.enabled', null);
-        Alert.alert(
-          '通知权限没有开启',
-          '开发预览阶段通知由 Expo Go 发送。请到系统设置里允许 Expo Go 的通知，再回来打开开关。',
-          [
-            { text: '取消', style: 'cancel' },
-            { text: '去设置', onPress: openSystemNotificationSettings }
-          ]
-        );
+        Alert.alert(t('通知权限没有开启'), t('请到系统设置里允许 SubBook 发送通知，再回来打开开关。'), [
+          { text: t('取消'), style: 'cancel' },
+          { text: t('去设置'), onPress: openSystemNotificationSettings }
+        ]);
         return;
       }
       setNotificationsEnabled(true);
       setSetting('notifications.enabled', '1');
       const count = await scheduleRenewalReminders(state.subscriptions);
       setScheduledCount(count);
-      setNotice(`续费提醒已开启，排了 ${count} 条`);
+      setNotice(t('续费提醒已开启，排了 {count} 条', { count }));
     } catch (error) {
       Alert.alert(
-        '开启失败',
-        error instanceof Error ? error.message : '通知排程失败，请把这条提示截图发我。'
+        t('开启失败'),
+        error instanceof Error ? error.message : t('通知排程失败，请把这条提示截图发我。')
       );
     } finally {
       setNotificationBusy(false);
@@ -260,16 +267,16 @@ function Main() {
     try {
       const granted = await requestNotificationPermission();
       if (!granted) {
-        Alert.alert('通知权限没有开启', '请到系统设置里允许 Expo Go 发送通知。', [
-          { text: '取消', style: 'cancel' },
-          { text: '去设置', onPress: openSystemNotificationSettings }
+        Alert.alert(t('通知权限没有开启'), t('请到系统设置里允许 SubBook 发送通知。'), [
+          { text: t('取消'), style: 'cancel' },
+          { text: t('去设置'), onPress: openSystemNotificationSettings }
         ]);
         return;
       }
       await sendTestNotification();
-      setNotice('测试通知会在 3 秒后出现');
+      setNotice(t('测试通知会在 3 秒后出现'));
     } catch {
-      Alert.alert('测试通知发送失败', '请检查系统通知权限后再试。');
+      Alert.alert(t('测试通知发送失败'), t('请检查系统通知权限后再试。'));
     } finally {
       setNotificationBusy(false);
     }
@@ -285,10 +292,10 @@ function Main() {
   };
 
   const dateShortcuts = [
-    { label: '今天', value: today },
-    { label: '下个月', value: addMonthsISO(today, 1) ?? today },
-    { label: '3 个月后', value: addMonthsISO(today, 3) ?? today },
-    { label: '明年', value: addMonthsISO(today, 12) ?? today }
+    { label: t('今天'), value: today },
+    { label: t('下个月'), value: addMonthsISO(today, 1) ?? today },
+    { label: t('3 个月后'), value: addMonthsISO(today, 3) ?? today },
+    { label: t('明年'), value: addMonthsISO(today, 12) ?? today }
   ];
 
   const openAdd = () => {
@@ -320,7 +327,7 @@ function Main() {
       { currencies: state.currencies, today }
     );
     if (!result.ok || !result.value) {
-      setErrors(Object.values(result.errors));
+      setErrors(Object.values(result.errors).map((message) => t(message)));
       return;
     }
     const value = result.value;
@@ -339,13 +346,13 @@ function Main() {
         ...current,
         subscriptions: current.subscriptions.map((item) => (item.id === next.id ? next : item))
       }));
-      setNotice('已更新订阅');
+      setNotice(t('已更新订阅'));
     } else {
       setState((current) => ({
         ...current,
         subscriptions: [...current.subscriptions, newSubscription(value)]
       }));
-      setNotice('已添加订阅');
+      setNotice(t('已添加订阅'));
     }
     closeForm();
   };
@@ -360,21 +367,21 @@ function Main() {
           : item
       )
     }));
-    setNotice(paused ? '已恢复订阅' : '已暂停订阅');
+    setNotice(paused ? t('已恢复订阅') : t('已暂停订阅'));
   };
 
   const removeSubscription = (subscription: Subscription) => {
-    Alert.alert('删除订阅', `确定删除「${subscription.name}」？`, [
-      { text: '取消', style: 'cancel' },
+    Alert.alert(t('删除订阅'), t('确定删除「{name}」？', { name: subscription.name }), [
+      { text: t('取消'), style: 'cancel' },
       {
-        text: '删除',
+        text: t('删除'),
         style: 'destructive',
         onPress: () => {
           setState((current) => ({
             ...current,
             subscriptions: current.subscriptions.filter((item) => item.id !== subscription.id)
           }));
-          setNotice('已删除订阅');
+          setNotice(t('已删除订阅'));
         }
       }
     ]);
@@ -384,19 +391,19 @@ function Main() {
     const created = candidates.map((candidate) => newSubscription(candidate));
     setState((current) => ({ ...current, subscriptions: [...current.subscriptions, ...created] }));
     setImportOpen(false);
-    setNotice(`已导入 ${created.length} 个订阅`);
+    setNotice(t('已导入 {count} 个订阅', { count: created.length }));
   };
 
   const resetData = () => {
-    Alert.alert('清空本机数据', '所有订阅会从这台手机删除，这个操作不可撤销。', [
-      { text: '取消', style: 'cancel' },
+    Alert.alert(t('清空本机数据'), t('所有订阅会从这台手机删除，这个操作不可撤销。'), [
+      { text: t('取消'), style: 'cancel' },
       {
-        text: '清空',
+        text: t('清空'),
         style: 'destructive',
         onPress: () => {
           clearLocalState();
           setState((current) => ({ ...current, subscriptions: [] }));
-          setNotice('已清空本机数据');
+          setNotice(t('已清空本机数据'));
         }
       }
     ]);
@@ -405,25 +412,31 @@ function Main() {
   const exportBackup = async () => {
     try {
       await Share.share({
-        title: 'SubBook JSON 备份',
+        title: t('SubBook JSON 备份'),
         message: JSON.stringify(state, null, 2)
       });
     } catch {
-      Alert.alert('导出失败', '系统分享面板没有打开，请再试一次。');
+      Alert.alert(t('导出失败'), t('系统分享面板没有打开，请再试一次。'));
     }
   };
 
   const syncLabel = !sync.session
-    ? '仅本机'
+    ? t('仅本机')
     : sync.status === 'conflict'
-      ? '同步冲突'
+      ? t('同步冲突')
       : sync.status === 'syncing'
-        ? '同步中'
+        ? t('同步中')
         : sync.status === 'error'
-          ? '同步异常'
+          ? t('同步异常')
           : sync.pending
-            ? '待同步'
-            : `已同步 v${sync.session.version}`;
+            ? t('待同步')
+            : t('已同步 v{version}', { version: sync.session.version });
+
+  const changeLocale = (next: Locale) => {
+    persistLocale(next);
+    setLocaleState(next);
+    setLocale(next);
+  };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -435,7 +448,7 @@ function Main() {
             </View>
             <View>
               <Text style={styles.brand}>SubBook</Text>
-              <Text style={styles.tagline}>本地优先 · 订阅管理</Text>
+              <Text style={styles.tagline}>{t('本地优先 · 订阅管理')}</Text>
             </View>
           </View>
           <View style={styles.headerActions}>
@@ -447,7 +460,7 @@ function Main() {
               style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
               onPress={openAdd}
             >
-              <Text style={styles.addButtonText}>＋ 新增</Text>
+              <Text style={styles.addButtonText}>＋ {t('新增')}</Text>
             </Pressable>
           </View>
         </View>
@@ -455,25 +468,31 @@ function Main() {
         <View style={[styles.body, wide && styles.bodyWide]}>
           {tab === 'subscriptions' && (
             <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-              <Text style={styles.eyebrow}>YOUR SUBSCRIPTIONS</Text>
-              <Text style={styles.h1}>订阅清单</Text>
+              <Text style={styles.eyebrow}>{t('你的订阅')}</Text>
+              <Text style={styles.h1}>{t('订阅清单')}</Text>
               <Text style={styles.subheading}>
-                共 {summary.totalCount} 个 · 活跃 {summary.activeCount} 个 · 每月 {formatCNY(summary.monthly)}
+                {t('共 {total} 个 · 活跃 {active} 个 · 每月 {monthly}', {
+                  total: summary.totalCount,
+                  active: summary.activeCount,
+                  monthly: formatCNY(summary.monthly)
+                })}
               </Text>
 
               <View style={styles.heroCard}>
-                <Text style={styles.heroLabel}>每月支出</Text>
+                <Text style={styles.heroLabel}>{t('每月支出')}</Text>
                 <Text style={styles.heroValue}>{formatCNY(summary.monthly)}</Text>
-                <Text style={styles.heroNote}>按 {summary.activeCount} 个活跃订阅折算</Text>
+                <Text style={styles.heroNote}>
+                  {t('按 {count} 个活跃订阅折算', { count: summary.activeCount })}
+                </Text>
               </View>
 
               <View style={styles.statRow}>
                 <View style={styles.statCard}>
-                  <Text style={styles.statLabel}>每年支出</Text>
+                  <Text style={styles.statLabel}>{t('每年支出')}</Text>
                   <Text style={styles.statValue}>{formatCNY(summary.yearly)}</Text>
                 </View>
                 <View style={styles.statCard}>
-                  <Text style={styles.statLabel}>7 天内续费</Text>
+                  <Text style={styles.statLabel}>{t('7 天内续费')}</Text>
                   <Text style={[styles.statValue, summary.overdue > 0 && styles.dangerText]}>
                     {summary.dueSoon}
                   </Text>
@@ -486,7 +505,7 @@ function Main() {
                   style={styles.searchInput}
                   value={query}
                   onChangeText={setQuery}
-                  placeholder="搜索名称、分类、备注…"
+                  placeholder={t('搜索名称、分类、备注…')}
                   placeholderTextColor={colors.faint}
                   returnKeyType="search"
                 />
@@ -498,19 +517,19 @@ function Main() {
                     <Text style={styles.emptyArtText}>¥</Text>
                   </View>
                   <Text style={styles.emptyTitle}>
-                    {state.subscriptions.length === 0 ? '从第一笔订阅开始' : '没有匹配的订阅'}
+                    {state.subscriptions.length === 0 ? t('从第一笔订阅开始') : t('没有匹配的订阅')}
                   </Text>
                   <Text style={styles.emptyText}>
                     {state.subscriptions.length === 0
-                      ? '先手动记一笔。数据只存在这台手机里，离线也能看。'
-                      : '换个关键词试试。'}
+                      ? t('先手动记一笔。数据只存在这台手机里，离线也能看。')
+                      : t('换个关键词试试。')}
                   </Text>
                   {state.subscriptions.length === 0 && (
                     <Pressable
                       style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
                       onPress={openAdd}
                     >
-                      <Text style={styles.primaryButtonText}>＋ 新增订阅</Text>
+                      <Text style={styles.primaryButtonText}>＋ {t('新增订阅')}</Text>
                     </Pressable>
                   )}
                 </View>
@@ -528,7 +547,7 @@ function Main() {
                         >
                           <View style={[styles.avatar, { backgroundColor: `${category.color}20` }]}>
                             <Text style={[styles.avatarText, { color: category.color }]}>
-                              {category.name.slice(0, 1)}
+                              {categoryName(subscription.category).slice(0, 1)}
                             </Text>
                           </View>
                           <View style={styles.cardInfo}>
@@ -536,10 +555,10 @@ function Main() {
                               <Text style={styles.name} numberOfLines={1}>
                                 {subscription.name}
                               </Text>
-                              {paused && <Text style={styles.pausedBadge}>已暂停</Text>}
+                              {paused && <Text style={styles.pausedBadge}>{t('已暂停')}</Text>}
                             </View>
                             <Text style={styles.meta} numberOfLines={1}>
-                              {category.name} · {cycleLabel(subscription)}
+                              {categoryName(subscription.category)} · {cycleName(subscription)}
                               {subscription.notes ? ` · ${subscription.notes}` : ''}
                             </Text>
                           </View>
@@ -548,12 +567,14 @@ function Main() {
                               {formatAmount(subscription.price, subscription.currency)}
                             </Text>
                             <Text style={styles.priceAlt}>
-                              ≈ {formatCNY(monthlyCNY(subscription, state.currencies))}/月
+                              {t('≈ {amount}/月', {
+                                amount: formatCNY(monthlyCNY(subscription, state.currencies))
+                              })}
                             </Text>
                           </View>
                         </Pressable>
                         <View style={styles.cardFoot}>
-                          <Text style={styles.renewDate}>{formatDateCN(subscription.nextDate, today)}</Text>
+                          <Text style={styles.renewDate}>{formatDate(subscription.nextDate, today)}</Text>
                           <Text
                             style={[
                               styles.renewBadge,
@@ -561,7 +582,7 @@ function Main() {
                               renewal.tone === 'warn' && styles.renewBadgeWarn
                             ]}
                           >
-                            {renewal.text}
+                            {renewalText(subscription, today)}
                           </Text>
                           <View style={styles.cardActions}>
                             <Pressable
@@ -590,29 +611,31 @@ function Main() {
 
           {tab === 'stats' && (
             <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-              <Text style={styles.eyebrow}>OVERVIEW</Text>
-              <Text style={styles.h1}>统计</Text>
-              <Text style={styles.subheading}>按当前活跃订阅估算</Text>
+              <Text style={styles.eyebrow}>{t('概览')}</Text>
+              <Text style={styles.h1}>{t('统计')}</Text>
+              <Text style={styles.subheading}>{t('按当前活跃订阅估算')}</Text>
 
               <View style={styles.heroCard}>
-                <Text style={styles.heroLabel}>每月合计</Text>
+                <Text style={styles.heroLabel}>{t('每月合计')}</Text>
                 <Text style={styles.heroValue}>{formatCNY(summary.monthly)}</Text>
-                <Text style={styles.heroNote}>每年 {formatCNY(summary.yearly)}</Text>
+                <Text style={styles.heroNote}>
+                  {t('每年 {amount}', { amount: formatCNY(summary.yearly) })}
+                </Text>
               </View>
 
               <View style={styles.panel}>
                 <View style={styles.panelHead}>
-                  <Text style={styles.panelTitle}>分类占比</Text>
-                  <Text style={styles.panelHint}>按每月折算</Text>
+                  <Text style={styles.panelTitle}>{t('分类占比')}</Text>
+                  <Text style={styles.panelHint}>{t('按每月折算')}</Text>
                 </View>
                 {categories.list.length === 0 ? (
-                  <Text style={styles.panelEmpty}>还没有活跃订阅</Text>
+                  <Text style={styles.panelEmpty}>{t('还没有活跃订阅')}</Text>
                 ) : (
                   categories.list.map((category) => (
                     <View style={styles.categoryRow} key={category.id}>
                       <View style={styles.categoryTop}>
                         <View style={[styles.categoryDot, { backgroundColor: category.color }]} />
-                        <Text style={styles.categoryName}>{category.name}</Text>
+                        <Text style={styles.categoryName}>{categoryName(category.id)}</Text>
                         <Text style={styles.categoryAmount}>{formatCNY(category.monthly)}</Text>
                         <Text style={styles.categoryPct}>{category.pct.toFixed(0)}%</Text>
                       </View>
@@ -631,14 +654,14 @@ function Main() {
 
               <View style={styles.panel}>
                 <View style={styles.panelHead}>
-                  <Text style={styles.panelTitle}>未来 6 个月</Text>
-                  <Text style={styles.panelHint}>按续费日估算</Text>
+                  <Text style={styles.panelTitle}>{t('未来 6 个月')}</Text>
+                  <Text style={styles.panelHint}>{t('按续费日估算')}</Text>
                 </View>
                 <View style={styles.months}>
                   {months.map((month, index) => (
                     <View style={styles.month} key={month.key}>
                       <Text style={styles.monthValue}>
-                        {month.amount > 0 ? formatCompactCNY(month.amount) : ''}
+                        {month.amount > 0 ? formatCompactMoney(month.amount) : ''}
                       </Text>
                       <View style={styles.monthTrack}>
                         <View
@@ -652,7 +675,7 @@ function Main() {
                         />
                       </View>
                       <Text style={[styles.monthLabel, index === 0 && styles.monthLabelNow]}>
-                        {month.label}
+                        {formatMonthLabel(month.key)}
                       </Text>
                     </View>
                   ))}
@@ -663,27 +686,29 @@ function Main() {
 
           {tab === 'settings' && (
             <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-              <Text style={styles.eyebrow}>SETTINGS</Text>
-              <Text style={styles.h1}>设置</Text>
-              <Text style={styles.subheading}>本地优先，数据在这台手机里</Text>
+              <Text style={styles.eyebrow}>{t('设置')}</Text>
+              <Text style={styles.h1}>{t('设置')}</Text>
+              <Text style={styles.subheading}>{t('本地优先，数据在这台手机里')}</Text>
 
               <View style={styles.panel}>
-                <Text style={styles.panelTitle}>本机数据</Text>
+                <Text style={styles.panelTitle}>{t('本机数据')}</Text>
                 <Text style={styles.settingsText}>
-                  当前有 {state.subscriptions.length} 个订阅，保存在本机 SQLite 数据库。离线也能打开。
+                  {t('当前有 {count} 个订阅，保存在本机 SQLite 数据库。离线也能打开。', {
+                    count: state.subscriptions.length
+                  })}
                 </Text>
                 <View style={styles.settingsActions}>
                   <Pressable
                     style={({ pressed }) => [styles.ghostButton, pressed && styles.pressed]}
                     onPress={exportBackup}
                   >
-                    <Text style={styles.ghostButtonText}>导出 JSON 备份</Text>
+                    <Text style={styles.ghostButtonText}>{t('导出 JSON 备份')}</Text>
                   </Pressable>
                   <Pressable
                     style={({ pressed }) => [styles.ghostButton, pressed && styles.pressed]}
                     onPress={resetData}
                   >
-                    <Text style={[styles.ghostButtonText, styles.deleteText]}>清空本机数据</Text>
+                    <Text style={[styles.ghostButtonText, styles.deleteText]}>{t('清空本机数据')}</Text>
                   </Pressable>
                 </View>
               </View>
@@ -691,9 +716,9 @@ function Main() {
               <View style={styles.panel}>
                 <View style={styles.settingsHead}>
                   <View style={styles.settingsHeadText}>
-                    <Text style={styles.panelTitle}>续费提醒</Text>
+                    <Text style={styles.panelTitle}>{t('续费提醒')}</Text>
                     <Text style={styles.settingsText}>
-                      续费前 7 / 3 / 1 / 0 天的早上 9:00 提醒；只在这台手机上本地发送。
+                      {t('续费前 7 / 3 / 1 / 0 天的早上 9:00 提醒；只在这台手机上本地发送。')}
                     </Text>
                   </View>
                   <Switch
@@ -705,22 +730,22 @@ function Main() {
                   />
                 </View>
                 <Text style={styles.notificationMeta}>
-                  系统权限：
+                  {t('系统权限：')}
                   {notificationPermission === 'granted'
-                    ? '已允许'
+                    ? t('已允许')
                     : notificationPermission === 'denied'
-                      ? '已拒绝'
+                      ? t('已拒绝')
                       : notificationPermission === 'unsupported'
-                        ? '当前环境不支持'
-                        : '未决定'}
-                  {scheduledCount !== null ? ` · 已排 ${scheduledCount} 条` : ''}
+                        ? t('当前环境不支持')
+                        : t('未决定')}
+                  {scheduledCount !== null ? ` · ${t('已排 {count} 条', { count: scheduledCount })}` : ''}
                 </Text>
                 {Platform.OS !== 'web' && notificationPermission !== 'granted' ? (
                   <Pressable
                     style={({ pressed }) => [styles.testButton, pressed && styles.pressed]}
                     onPress={openSystemNotificationSettings}
                   >
-                    <Text style={styles.ghostButtonText}>打开系统通知设置</Text>
+                    <Text style={styles.ghostButtonText}>{t('打开系统通知设置')}</Text>
                   </Pressable>
                 ) : null}
                 {Platform.OS !== 'web' ? (
@@ -730,35 +755,40 @@ function Main() {
                     disabled={notificationBusy}
                   >
                     <Text style={styles.ghostButtonText}>
-                      {notificationBusy ? '处理中…' : '发送测试通知（3 秒后）'}
+                      {notificationBusy ? t('处理中…') : t('发送测试通知（3 秒后）')}
                     </Text>
                   </Pressable>
                 ) : (
-                  <Text style={styles.notificationMeta}>网页预览不支持通知，请用 Expo Go 扫码打开。</Text>
+                  <Text style={styles.notificationMeta}>
+                    {t('网页预览不支持通知，请在 Android App 里使用。')}
+                  </Text>
                 )}
               </View>
 
               <View style={styles.panel}>
-                <Text style={styles.panelTitle}>导入订阅</Text>
+                <Text style={styles.panelTitle}>{t('导入订阅')}</Text>
                 <Text style={styles.settingsText}>
-                  粘贴收据邮件，或导入 CSV/JSON 备份。解析和去重都在手机本地完成。
+                  {t('粘贴收据邮件，或导入 CSV/JSON 备份。解析和去重都在手机本地完成。')}
                 </Text>
                 <View style={styles.settingsActions}>
                   <Pressable
                     style={({ pressed }) => [styles.ghostButton, pressed && styles.pressed]}
                     onPress={() => setImportOpen(true)}
                   >
-                    <Text style={styles.ghostButtonText}>打开导入</Text>
+                    <Text style={styles.ghostButtonText}>{t('打开导入')}</Text>
                   </Pressable>
                 </View>
               </View>
 
               <View style={styles.panel}>
-                <Text style={styles.panelTitle}>账号与同步</Text>
+                <Text style={styles.panelTitle}>{t('账号与同步')}</Text>
                 <Text style={styles.settingsText}>
                   {sync.session
-                    ? `已登录 ${sync.session.email} · ${syncLabel}`
-                    : '可选：登录自托管服务端，在多台设备之间手动同步。现在不登录也能一直用。'}
+                    ? t('已登录 {email} · {status}', {
+                        email: sync.session.email,
+                        status: syncLabel
+                      })
+                    : t('可选：登录自托管服务端，在多台设备之间手动同步。现在不登录也能一直用。')}
                 </Text>
                 <View style={styles.settingsActions}>
                   <Pressable
@@ -766,16 +796,43 @@ function Main() {
                     onPress={() => setSyncOpen(true)}
                   >
                     <Text style={styles.ghostButtonText}>
-                      {sync.session ? '打开账号与同步' : '登录 / 注册'}
+                      {sync.session ? t('打开账号与同步') : t('登录 / 注册')}
                     </Text>
                   </Pressable>
                 </View>
               </View>
 
               <View style={styles.panel}>
-                <Text style={styles.panelTitle}>关于</Text>
+                <Text style={styles.panelTitle}>{t('语言')}</Text>
+                <Text style={styles.settingsText}>{t('切换界面语言，立即生效。')}</Text>
+                <View style={styles.settingsActions}>
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.ghostButton,
+                      locale === 'zh' && styles.languageButtonActive,
+                      pressed && styles.pressed
+                    ]}
+                    onPress={() => changeLocale('zh')}
+                  >
+                    <Text style={styles.ghostButtonText}>中文</Text>
+                  </Pressable>
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.ghostButton,
+                      locale === 'en' && styles.languageButtonActive,
+                      pressed && styles.pressed
+                    ]}
+                    onPress={() => changeLocale('en')}
+                  >
+                    <Text style={styles.ghostButtonText}>English</Text>
+                  </Pressable>
+                </View>
+              </View>
+
+              <View style={styles.panel}>
+                <Text style={styles.panelTitle}>{t('关于')}</Text>
                 <Text style={styles.settingsText}>SubBook 0.1.0 · MIT License</Text>
-                <Text style={styles.settingsText}>开源、可自托管、无广告、无追踪。</Text>
+                <Text style={styles.settingsText}>{t('开源、可自托管、无广告、无追踪。')}</Text>
               </View>
             </ScrollView>
           )}
@@ -784,9 +841,9 @@ function Main() {
         <View style={styles.tabBar}>
           {(
             [
-              { id: 'subscriptions', glyph: '≡', label: '订阅' },
-              { id: 'stats', glyph: '◔', label: '统计' },
-              { id: 'settings', glyph: '◇', label: '设置' }
+              { id: 'subscriptions', glyph: '≡', label: t('订阅') },
+              { id: 'stats', glyph: '◔', label: t('统计') },
+              { id: 'settings', glyph: '◇', label: t('设置') }
             ] as const
           ).map((item) => (
             <Pressable
@@ -818,11 +875,11 @@ function Main() {
             <View style={styles.modalFlex}>
               <View style={styles.modalHeader}>
                 <Pressable onPress={closeForm} hitSlop={8}>
-                  <Text style={styles.modalCancel}>取消</Text>
+                  <Text style={styles.modalCancel}>{t('取消')}</Text>
                 </Pressable>
-                <Text style={styles.modalTitle}>{editing ? '编辑订阅' : '新增订阅'}</Text>
+                <Text style={styles.modalTitle}>{editing ? t('编辑订阅') : t('新增订阅')}</Text>
                 <Pressable onPress={saveForm} hitSlop={8}>
-                  <Text style={styles.modalSave}>保存</Text>
+                  <Text style={styles.modalSave}>{t('保存')}</Text>
                 </Pressable>
               </View>
 
@@ -851,20 +908,20 @@ function Main() {
                     sectionCardY.current.basic = event.nativeEvent.layout.y;
                   }}
                 >
-                  <Text style={styles.formSectionTitle}>基本信息</Text>
+                  <Text style={styles.formSectionTitle}>{t('基本信息')}</Text>
 
-                  <Text style={[styles.fieldLabel, styles.fieldLabelFirst]}>名称</Text>
+                  <Text style={[styles.fieldLabel, styles.fieldLabelFirst]}>{t('名称')}</Text>
                   <TextInput
                     style={styles.input}
                     value={form.name}
                     onChangeText={(value) => setField('name', value)}
                     onFocus={() => revealSection('basic')}
-                    placeholder="比如 Netflix、iCloud+"
+                    placeholder={t('比如 Netflix、iCloud+')}
                     placeholderTextColor={colors.faint}
                     maxLength={40}
                   />
 
-                  <Text style={styles.fieldLabel}>价格</Text>
+                  <Text style={styles.fieldLabel}>{t('价格')}</Text>
                   <TextInput
                     style={styles.input}
                     value={form.price}
@@ -875,7 +932,7 @@ function Main() {
                     keyboardType="decimal-pad"
                   />
 
-                  <Text style={styles.fieldLabel}>币种</Text>
+                  <Text style={styles.fieldLabel}>{t('币种')}</Text>
                   <View style={[styles.wrap, styles.optionGrid]}>
                     {state.currencies.map((currency) => (
                       <Pressable
@@ -903,9 +960,9 @@ function Main() {
                     sectionCardY.current.billing = event.nativeEvent.layout.y;
                   }}
                 >
-                  <Text style={styles.formSectionTitle}>计费方式</Text>
+                  <Text style={styles.formSectionTitle}>{t('计费方式')}</Text>
 
-                  <Text style={[styles.fieldLabel, styles.fieldLabelFirst]}>续费周期</Text>
+                  <Text style={[styles.fieldLabel, styles.fieldLabelFirst]}>{t('续费周期')}</Text>
                   <View style={styles.wrap}>
                     {CYCLES.map((cycle) => (
                       <Pressable
@@ -914,7 +971,7 @@ function Main() {
                         onPress={() => setField('cycle', cycle.id)}
                       >
                         <Text style={[styles.chipText, form.cycle === cycle.id && styles.chipTextActive]}>
-                          {cycle.label}
+                          {t(cycle.label)}
                         </Text>
                       </Pressable>
                     ))}
@@ -922,7 +979,7 @@ function Main() {
 
                   {form.cycle === 'custom' && (
                     <>
-                      <Text style={styles.fieldLabel}>每隔多少天</Text>
+                      <Text style={styles.fieldLabel}>{t('每隔多少天')}</Text>
                       <TextInput
                         style={styles.input}
                         value={form.customDays}
@@ -935,7 +992,7 @@ function Main() {
                     </>
                   )}
 
-                  <Text style={styles.fieldLabel}>下次续费日</Text>
+                  <Text style={styles.fieldLabel}>{t('下次续费日')}</Text>
                   <TextInput
                     style={styles.input}
                     value={form.nextDate}
@@ -968,9 +1025,9 @@ function Main() {
                     sectionCardY.current.category = event.nativeEvent.layout.y;
                   }}
                 >
-                  <Text style={styles.formSectionTitle}>分类与备注</Text>
+                  <Text style={styles.formSectionTitle}>{t('分类与备注')}</Text>
 
-                  <Text style={[styles.fieldLabel, styles.fieldLabelFirst]}>分类</Text>
+                  <Text style={[styles.fieldLabel, styles.fieldLabelFirst]}>{t('分类')}</Text>
                   <View style={[styles.wrap, styles.optionGrid]}>
                     {CATEGORIES.map((category) => (
                       <Pressable
@@ -985,19 +1042,19 @@ function Main() {
                         <Text
                           style={[styles.chipText, form.category === category.id && styles.chipTextActive]}
                         >
-                          {category.name}
+                          {categoryName(category.id)}
                         </Text>
                       </Pressable>
                     ))}
                   </View>
 
-                  <Text style={styles.fieldLabel}>备注（可选）</Text>
+                  <Text style={styles.fieldLabel}>{t('备注（可选）')}</Text>
                   <TextInput
                     style={styles.input}
                     value={form.notes}
                     onChangeText={(value) => setField('notes', value)}
                     onFocus={() => revealSection('category')}
-                    placeholder="套餐名、账号、取消方式…"
+                    placeholder={t('套餐名、账号、取消方式…')}
                     placeholderTextColor={colors.faint}
                     maxLength={500}
                   />
@@ -1010,12 +1067,12 @@ function Main() {
                         trackColor={{ false: colors.lineStrong, true: colors.accent }}
                         thumbColor="#FFFFFF"
                       />
-                      <Text style={styles.switchLabel}>暂停这个订阅（不计入支出）</Text>
+                      <Text style={styles.switchLabel}>{t('暂停这个订阅（不计入支出）')}</Text>
                     </View>
                   </View>
                 </View>
 
-                <Text style={styles.saveHint}>改完点右上角「保存」</Text>
+                <Text style={styles.saveHint}>{t('改完点右上角「保存」')}</Text>
               </ScrollView>
             </View>
           </SafeAreaView>
@@ -1297,6 +1354,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8
   },
   ghostButtonText: { color: colors.ink2, fontSize: 10.5, fontWeight: '600' },
+  languageButtonActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   comingSoon: { backgroundColor: colors.accentSoft, borderRadius: 8, padding: 9, marginTop: 10 },
   comingSoonText: { color: colors.accent, fontSize: 10, fontWeight: '600' },
   tabBar: {

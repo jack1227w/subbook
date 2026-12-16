@@ -113,6 +113,21 @@ All notable changes to SubBook are documented here.
 - Signed APK installed successfully on the Redmi.
 - Pinned beta-tester call: <https://github.com/jack1227w/subbook/issues/1>.
 
+### Added — English / 中文 bilingual UI (v0.1.0-beta.3)
+
+- New shared `@subbook/i18n` package with an English catalog, gettext-style source strings,
+  `setLocale`/`t`, domain label helpers and English plural templates; 8 unit tests (88 total).
+- Auto-detects browser/device language (Chinese → 中文, everything else → English) and remembers the
+  user's choice. Web header has an **EN / 中文** switch; mobile has **Settings → Language**; the web
+  demo accepts `?lang=en` / `?lang=zh`.
+- Localized web and mobile UI, forms, import wizard, sync/conflict panels, validation errors,
+  importer warnings, server error messages, local renewal notifications, categories, cycles,
+  currency names, dates, renewal badges and compact money.
+- Localized demo sample data (names and notes) and an English sample CSV download.
+- Verified English and Chinese web/mobile flows; English rendered text has no Chinese except the
+  explicit language toggle.
+- `v0.1.0-beta.3` signed APK + AAB built with the same upload key (versionCode 3).
+
 ## [0.1.0] — 2026-12-03
 
 ### Added

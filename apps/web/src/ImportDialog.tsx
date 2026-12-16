@@ -9,6 +9,7 @@ import {
   type ImportResult,
   type ImportSource
 } from '@subbook/importers';
+import { categoryName, getLocale, t } from '@subbook/i18n';
 import { CloseIcon, UploadIcon } from './icons';
 
 interface Props {
@@ -24,6 +25,13 @@ Receipt date: December 5, 2026
 Total: $15.49
 Billing period: monthly`;
 
+const SAMPLE_CSV_EN = `name,price,currency,cycle,nextDate,category,notes
+Netflix,68,CNY,monthly,2026-12-10,video,Standard plan
+"ChatGPT, Plus",$20,USD,monthly,2026/12/15,software,
+Spotify,15,CNY,monthly,2026-12-20,music,Student plan
+iCloud+,21,CNY,yearly,2027-01-01,cloud,200GB
+`;
+
 const SAMPLE_CSV = `名称,价格,币种,周期,下次续费日,分类,备注
 Netflix,68,CNY,每月,2026-12-10,影音,标准套餐
 "ChatGPT, Plus",$20,USD,monthly,2026/12/15,软件,
@@ -32,7 +40,9 @@ iCloud+,21,CNY,每年,2027-01-01,云服务,200GB
 `;
 
 function downloadSampleCsv() {
-  const blob = new Blob([SAMPLE_CSV], { type: 'text/csv;charset=utf-8' });
+  const blob = new Blob([getLocale() === 'en' ? SAMPLE_CSV_EN : SAMPLE_CSV], {
+    type: 'text/csv;charset=utf-8'
+  });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
@@ -88,7 +98,7 @@ export default function ImportDialog({ subscriptions, onImport, onClose }: Props
     try {
       accept(parseReceipt(text));
     } catch (parseError) {
-      setError(parseError instanceof Error ? parseError.message : '解析失败');
+      setError(parseError instanceof Error ? t(parseError.message) : t('解析失败'));
     }
   };
 
@@ -111,7 +121,7 @@ export default function ImportDialog({ subscriptions, onImport, onClose }: Props
       }
       setFileName(file.name);
     } catch (parseError) {
-      setError(parseError instanceof Error ? parseError.message : '文件解析失败');
+      setError(parseError instanceof Error ? t(parseError.message) : t('文件解析失败'));
     }
   };
 
@@ -131,20 +141,21 @@ export default function ImportDialog({ subscriptions, onImport, onClose }: Props
     if (!candidates) return;
     const chosen = candidates.filter((_candidate, index) => selected[index]);
     if (!chosen.length) {
-      setError('至少勾选一条订阅');
+      setError(t('至少勾选一条订阅'));
       return;
     }
     const invalid = chosen.find(
       (candidate) => !candidate.name.trim() || !(candidate.price > 0) || !parseISO(candidate.nextDate)
     );
     if (invalid) {
-      setError(`「${invalid.name || '未命名'}」缺少名称、价格或日期，请先改一下`);
+      setError(t('「{name}」缺少名称、价格或日期，请先改一下', { name: invalid.name || t('未命名') }));
       return;
     }
     onImport(chosen);
   };
 
-  const sourceLabel = source === 'receipt' ? '粘贴收据' : source === 'json' ? 'JSON 备份' : 'CSV 表格';
+  const sourceLabel =
+    source === 'receipt' ? t('粘贴收据') : source === 'json' ? t('JSON 备份') : t('CSV 表格');
 
   return (
     <div
@@ -155,14 +166,17 @@ export default function ImportDialog({ subscriptions, onImport, onClose }: Props
       <div className="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="import-title">
         <header className="modal-head">
           <div>
-            <h2 id="import-title">{candidates ? '确认导入内容' : '导入订阅'}</h2>
+            <h2 id="import-title">{candidates ? t('确认导入内容') : t('导入订阅')}</h2>
             <p>
               {candidates
-                ? `${sourceLabel} · 解析出 ${candidates.length} 条，勾选后批量添加`
-                : '数据只在浏览器本地解析，不会上传'}
+                ? t('{source} · 解析出 {count} 条，勾选后批量添加', {
+                    source: sourceLabel,
+                    count: candidates.length
+                  })
+                : t('数据只在浏览器本地解析，不会上传')}
             </p>
           </div>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="关闭">
+          <button type="button" className="icon-button" onClick={onClose} aria-label={t('关闭')}>
             <CloseIcon />
           </button>
         </header>
@@ -175,30 +189,30 @@ export default function ImportDialog({ subscriptions, onImport, onClose }: Props
                 className={mode === 'receipt' ? 'active' : ''}
                 onClick={() => setMode('receipt')}
               >
-                粘贴收据 / 邮件
+                {t('粘贴收据 / 邮件')}
               </button>
               <button
                 type="button"
                 className={mode === 'file' ? 'active' : ''}
                 onClick={() => setMode('file')}
               >
-                上传 CSV / JSON
+                {t('上传 CSV / JSON')}
               </button>
             </div>
 
             {mode === 'receipt' ? (
               <div className="import-body">
                 <label className="field">
-                  <span>把收据邮件或账单文字粘贴到这里</span>
+                  <span>{t('把收据邮件或账单文字粘贴到这里')}</span>
                   <textarea
                     value={text}
                     onChange={(event) => setText(event.target.value)}
                     rows={7}
-                    placeholder={'例如：\nYour receipt from Netflix\nTotal: $15.49\nDecember 5, 2026'}
+                    placeholder={t('例如：\nYour receipt from Netflix\nTotal: $15.49\nDecember 5, 2026')}
                   />
                 </label>
                 <button type="button" className="link-button" onClick={() => setText(SAMPLE_RECEIPT)}>
-                  填入示例收据
+                  {t('填入示例收据')}
                 </button>
               </div>
             ) : (
@@ -215,16 +229,17 @@ export default function ImportDialog({ subscriptions, onImport, onClose }: Props
                 />
                 <button type="button" className="dropzone" onClick={() => fileRef.current?.click()}>
                   <UploadIcon />
-                  <strong>选择 CSV 或 JSON 文件</strong>
-                  <span>支持 UTF-8、Excel 导出的 CSV；不会上传到服务器</span>
+                  <strong>{t('选择 CSV 或 JSON 文件')}</strong>
+                  <span>{t('支持 UTF-8、Excel 导出的 CSV；不会上传到服务器')}</span>
                 </button>
-                {fileName && <p className="muted">已读取：{fileName}</p>}
+                {fileName && <p className="muted">{t('已读取：{file}', { file: fileName })}</p>}
                 <div className="file-hint-row">
                   <p className="hint">
-                    模板在仓库的 <code>samples/subscriptions.sample.csv</code>；也可以先导出当前 CSV 再修改。
+                    {t('模板在仓库的')} <code>samples/subscriptions.sample.csv</code>
+                    {t('；也可以先导出当前 CSV 再修改。')}
                   </p>
                   <button type="button" className="link-button" onClick={downloadSampleCsv}>
-                    下载示例 CSV
+                    {t('下载示例 CSV')}
                   </button>
                 </div>
               </div>
@@ -234,14 +249,14 @@ export default function ImportDialog({ subscriptions, onImport, onClose }: Props
             {warnings.length > 0 && (
               <ul className="warning-list">
                 {warnings.slice(0, 4).map((warning) => (
-                  <li key={warning}>{warning}</li>
+                  <li key={warning}>{t(warning)}</li>
                 ))}
               </ul>
             )}
 
             <footer className="modal-foot">
               <button type="button" className="button ghost" onClick={onClose}>
-                取消
+                {t('取消')}
               </button>
               {mode === 'receipt' && (
                 <button
@@ -250,7 +265,7 @@ export default function ImportDialog({ subscriptions, onImport, onClose }: Props
                   onClick={parsePasted}
                   disabled={!text.trim()}
                 >
-                  解析并预览
+                  {t('解析并预览')}
                 </button>
               )}
             </footer>
@@ -262,7 +277,7 @@ export default function ImportDialog({ subscriptions, onImport, onClose }: Props
             {warnings.length > 0 && (
               <ul className="warning-list">
                 {warnings.slice(0, 4).map((warning) => (
-                  <li key={warning}>{warning}</li>
+                  <li key={warning}>{t(warning)}</li>
                 ))}
               </ul>
             )}
@@ -274,22 +289,25 @@ export default function ImportDialog({ subscriptions, onImport, onClose }: Props
                   checked={selected.every(Boolean)}
                   onChange={(event) => setSelected(candidates.map(() => event.target.checked))}
                 />
-                全选
+                {t('全选')}
               </label>
               <span className="muted">
-                已选 {selected.filter(Boolean).length} / {candidates.length}
+                {t('已选 {selected} / {total}', {
+                  selected: selected.filter(Boolean).length,
+                  total: candidates.length
+                })}
               </span>
             </div>
 
             <div className="preview-table">
               <div className="preview-row preview-head">
                 <span />
-                <span>名称</span>
-                <span>价格</span>
-                <span>币种</span>
-                <span>下次续费</span>
-                <span>分类</span>
-                <span>置信度</span>
+                <span>{t('名称')}</span>
+                <span>{t('价格')}</span>
+                <span>{t('币种')}</span>
+                <span>{t('下次续费')}</span>
+                <span>{t('分类')}</span>
+                <span>{t('置信度')}</span>
               </div>
               {candidates.map((candidate, index) => (
                 <div
@@ -301,7 +319,7 @@ export default function ImportDialog({ subscriptions, onImport, onClose }: Props
                       type="checkbox"
                       checked={Boolean(selected[index])}
                       onChange={() => toggle(index)}
-                      aria-label={`选择 ${candidate.name}`}
+                      aria-label={t('选择 {name}', { name: candidate.name })}
                     />
                   </span>
                   <span>
@@ -310,10 +328,12 @@ export default function ImportDialog({ subscriptions, onImport, onClose }: Props
                       onChange={(event) => update(index, { name: event.target.value })}
                     />
                     {candidate.duplicate && (
-                      <em className="duplicate-note">可能重复：{candidate.duplicateReason}</em>
+                      <em className="duplicate-note">
+                        {t('可能重复：{reason}', { reason: t(candidate.duplicateReason ?? '') })}
+                      </em>
                     )}
                     {candidate.warnings.length > 0 && (
-                      <em className="row-warning">{candidate.warnings[0]}</em>
+                      <em className="row-warning">{t(candidate.warnings[0]!)}</em>
                     )}
                   </span>
                   <span>
@@ -351,7 +371,7 @@ export default function ImportDialog({ subscriptions, onImport, onClose }: Props
                     >
                       {CATEGORIES.map((category) => (
                         <option value={category.id} key={category.id}>
-                          {category.name}
+                          {categoryName(category.id)}
                         </option>
                       ))}
                     </select>
@@ -365,10 +385,10 @@ export default function ImportDialog({ subscriptions, onImport, onClose }: Props
 
             <footer className="modal-foot">
               <button type="button" className="button ghost" onClick={() => setCandidates(null)}>
-                返回
+                {t('返回')}
               </button>
               <button type="button" className="button primary" onClick={importSelected}>
-                导入选中的 {selected.filter(Boolean).length} 条
+                {t('导入选中的 {count} 条', { count: selected.filter(Boolean).length })}
               </button>
             </footer>
           </>

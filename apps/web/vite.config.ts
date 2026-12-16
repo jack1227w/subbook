@@ -8,6 +8,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@subbook/core': fileURLToPath(new URL('../../packages/core/src/index.ts', import.meta.url)),
+      '@subbook/i18n': fileURLToPath(new URL('../../packages/i18n/src/index.ts', import.meta.url)),
       '@subbook/importers': fileURLToPath(new URL('../../packages/importers/src/index.ts', import.meta.url))
     }
   },

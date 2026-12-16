@@ -6,8 +6,8 @@
 
 > [English README](README.md) · [中文开发文档](docs/zh-CN/README.md)
 
-> 状态：**阶段 E —— 正式签名公开 Beta 已上线**。签名 APK、Play-ready AAB 和校验和已在
-> [GitHub Releases](https://github.com/jack1227w/subbook/releases/tag/v0.1.0-beta.2)，Web 演示在
+> 状态：**中英文双语公开 Beta**。签名 APK、Play-ready AAB 和校验和已在
+> [GitHub Releases](https://github.com/jack1227w/subbook/releases/tag/v0.1.0-beta.3)，Web 演示在
 > GitHub Pages，Docker 自托管已验证。正在找 **5–10 个 Android 测试者**：见置顶
 > [招募 Issue](https://github.com/jack1227w/subbook/issues/1)。iOS 暂停。
 
@@ -22,6 +22,7 @@ AI 工具、流媒体、云存储、音乐、软件会员……订阅越来越�
 - **可自托管**：一个容器 + SQLite，数据在自己的服务器上。
 - **跨平台**：Android/iOS 共用一套 TypeScript 代码，Web 做演示。
 - **诚实**：MIT 协议、无广告、无追踪、没有付费墙。
+- **双语**：English + 简体中文；跟随浏览器/手机语言，也能随时切换。
 
 ## 现在有什么
 
@@ -34,15 +35,29 @@ AI 工具、流媒体、云存储、音乐、软件会员……订阅越来越�
 | Fastify + SQLite API、健康检查、自托管配置 | ✅ 16 个测试 |
 | Android / iOS App（Expo）：增删改、统计、SQLite、导入、提醒、同步 | ✅ 红米已通过 Expo Go 验证 |
 | 独立 Android Beta APK（debug 签名） | ✅ 红米已安装验收 |
-| 正式签名 Android Beta APK + AAB（v0.1.0-beta.2） | ✅ 签名 APK 已在红米安装 |
+| 正式签名 Android Beta APK + AAB（v0.1.0-beta.3） | 🧪 已构建；待红米升级验收 |
+| 中英文双语界面 + 自动识别 + 手动切换 | ✅ Web + 手机已验证；8 个 i18n 测试 |
 | 手机导入：粘贴收据、CSV/JSON 文件、预览去重 | ✅ 红米已验证 |
 | 手机账号 + 自托管同步、冲突/历史 | ✅ 红米已验证 |
 | 本地续费提醒：提前 7/3/1/0 天，早上 09:00 | ✅ 红米已验证 |
 | 自托管 Docker 镜像 | ✅ 已构建，健康检查 + 持久化实测通过 |
 | GitHub Pages Web 演示 | ✅ 已上线（示例数据，只存在浏览器） |
-| GitHub Release v0.1.0-beta.2 | ✅ 签名 APK + AAB + 校验和；预发布 |
+| GitHub Release v0.1.0-beta.3 | 🧪 签名 APK + AAB + 校验和；预发布 |
 
-自动化测试合计 **80** 个（48 领域 + 16 导入 + 16 服务端）。
+自动化测试合计 **88** 个（48 领域 + 16 导入 + 16 服务端 + 8 i18n）。
+
+## 语言
+
+Web 和手机 App 都支持 **English** 和 **简体中文**：
+
+- 首次启动跟随浏览器/手机语言：中文系统显示中文，其他显示英文。
+- 随时切换：Web 右上角 **EN / 中文** 按钮；手机 **设置 → 语言**。
+- 选择会记住；Web demo 支持 `?lang=en` / `?lang=zh`。
+- 日期、续费状态（`in 3 days`、`today`）、分类、周期、币种、表单校验、导入提示、同步错误、
+  本地通知文案都已本地化。
+- Demo 示例数据会本地化；用户自己输入的订阅名称/备注不会机翻。
+
+翻译在 [`packages/i18n`](packages/i18n)，采用 gettext 风格的源字符串对照表。
 
 ## 导入订阅
 

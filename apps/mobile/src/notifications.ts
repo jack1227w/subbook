@@ -1,6 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { buildReminderPlan, formatAmount, formatDateCN, type Subscription } from '@subbook/core';
+import { buildReminderPlan, formatAmount, type Subscription } from '@subbook/core';
+import { formatDate, t } from '@subbook/i18n';
 
 export type NotificationPermissionState = 'granted' | 'denied' | 'undetermined' | 'unsupported';
 
@@ -18,7 +19,7 @@ Notifications.setNotificationHandler({
 async function ensureChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-    name: '续费提醒',
+    name: t('续费提醒'),
     importance: Notifications.AndroidImportance.DEFAULT,
     sound: null
   });
@@ -80,8 +81,10 @@ export async function scheduleRenewalReminders(subscriptions: readonly Subscript
   let scheduled = 0;
   for (const item of plan) {
     const title =
-      item.offsetDays === 0 ? `${item.name} 今天续费` : `${item.name} ${item.offsetDays} 天后续费`;
-    const body = `${formatAmount(item.price, item.currency)} · ${formatDateCN(item.renewalDate)}`;
+      item.offsetDays === 0
+        ? t('{name} 今天续费', { name: item.name })
+        : t('{name} {days} 天后续费', { name: item.name, days: item.offsetDays });
+    const body = `${formatAmount(item.price, item.currency)} · ${formatDate(item.renewalDate)}`;
     try {
       await Notifications.scheduleNotificationAsync({
         content: {
@@ -124,8 +127,8 @@ export async function sendTestNotification(): Promise<void> {
   }
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: 'SubBook 测试通知',
-      body: '通知正常，续费提醒会在这里出现。',
+      title: t('SubBook 测试通知'),
+      body: t('通知正常，续费提醒会在这里出现。'),
       sound: false
     },
     trigger: {

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Keyboard, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { categoryById, formatAmount, formatDateCN, type Subscription } from '@subbook/core';
+import { formatAmount, type Subscription } from '@subbook/core';
+import { categoryName, formatDate, t } from '@subbook/i18n';
 import {
   markDuplicates,
   parseCsv,
@@ -47,7 +48,7 @@ export default function ImportSheet({ subscriptions, onImport, onClose }: Props)
     try {
       accept(parseReceipt(text));
     } catch (parseError) {
-      setError(parseError instanceof Error ? parseError.message : '解析失败');
+      setError(parseError instanceof Error ? t(parseError.message) : t('解析失败'));
     }
   };
 
@@ -73,7 +74,7 @@ export default function ImportSheet({ subscriptions, onImport, onClose }: Props)
       }
       accept(result);
     } catch (pickError) {
-      setError(pickError instanceof Error ? pickError.message : '文件读取失败');
+      setError(pickError instanceof Error ? t(pickError.message) : t('文件读取失败'));
     } finally {
       setBusy(false);
     }
@@ -87,14 +88,14 @@ export default function ImportSheet({ subscriptions, onImport, onClose }: Props)
     if (!candidates) return;
     const chosen = candidates.filter((_candidate, index) => selected[index]);
     if (!chosen.length) {
-      setError('至少勾选一条订阅');
+      setError(t('至少勾选一条订阅'));
       return;
     }
     const invalid = chosen.find(
       (candidate) => !candidate.name.trim() || !(candidate.price > 0) || !candidate.nextDate
     );
     if (invalid) {
-      setError(`「${invalid.name || '未命名'}」缺少名称、价格或日期`);
+      setError(t('「{name}」缺少名称、价格或日期', { name: invalid.name || t('未命名') }));
       return;
     }
     onImport(chosen);
@@ -107,18 +108,18 @@ export default function ImportSheet({ subscriptions, onImport, onClose }: Props)
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.header}>
           <Pressable onPress={onClose} hitSlop={8}>
-            <Text style={styles.cancel}>取消</Text>
+            <Text style={styles.cancel}>{t('取消')}</Text>
           </Pressable>
-          <Text style={styles.title}>导入订阅</Text>
+          <Text style={styles.title}>{t('导入订阅')}</Text>
           {candidates ? (
             <Pressable onPress={importSelected} hitSlop={8} disabled={!selectedCount}>
               <Text style={[styles.action, !selectedCount && styles.actionDisabled]}>
-                导入 {selectedCount}
+                {t('导入 {count}', { count: selectedCount })}
               </Text>
             </Pressable>
           ) : mode === 'receipt' ? (
             <Pressable onPress={parseText} hitSlop={8} disabled={!text.trim()}>
-              <Text style={[styles.action, !text.trim() && styles.actionDisabled]}>解析</Text>
+              <Text style={[styles.action, !text.trim() && styles.actionDisabled]}>{t('解析')}</Text>
             </Pressable>
           ) : (
             <View style={styles.actionSpacer} />
@@ -139,44 +140,48 @@ export default function ImportSheet({ subscriptions, onImport, onClose }: Props)
                   style={[styles.tab, mode === 'receipt' && styles.tabActive]}
                   onPress={() => setMode('receipt')}
                 >
-                  <Text style={[styles.tabText, mode === 'receipt' && styles.tabTextActive]}>粘贴收据</Text>
+                  <Text style={[styles.tabText, mode === 'receipt' && styles.tabTextActive]}>
+                    {t('粘贴收据')}
+                  </Text>
                 </Pressable>
                 <Pressable
                   style={[styles.tab, mode === 'file' && styles.tabActive]}
                   onPress={() => setMode('file')}
                 >
-                  <Text style={[styles.tabText, mode === 'file' && styles.tabTextActive]}>上传文件</Text>
+                  <Text style={[styles.tabText, mode === 'file' && styles.tabTextActive]}>
+                    {t('上传文件')}
+                  </Text>
                 </Pressable>
               </View>
 
               {mode === 'receipt' ? (
                 <View style={styles.card}>
-                  <Text style={styles.sectionTitle}>粘贴收据邮件或账单文字</Text>
+                  <Text style={styles.sectionTitle}>{t('粘贴收据邮件或账单文字')}</Text>
                   <TextInput
                     style={styles.textarea}
                     value={text}
                     onChangeText={setText}
                     multiline
                     textAlignVertical="top"
-                    placeholder={'例如：\nYour receipt from Netflix\nTotal: $15.49\nDecember 5, 2026'}
+                    placeholder={t('例如：\nYour receipt from Netflix\nTotal: $15.49\nDecember 5, 2026')}
                     placeholderTextColor={colors.faint}
                   />
                   <Pressable onPress={() => setText(SAMPLE_RECEIPT)}>
-                    <Text style={styles.link}>填入示例收据</Text>
+                    <Text style={styles.link}>{t('填入示例收据')}</Text>
                   </Pressable>
                 </View>
               ) : (
                 <View style={styles.card}>
-                  <Text style={styles.sectionTitle}>选择 CSV / JSON 文件</Text>
+                  <Text style={styles.sectionTitle}>{t('选择 CSV / JSON 文件')}</Text>
                   <Text style={styles.bodyText}>
-                    支持 SubBook 导出的 JSON、CSV 表格；文件在手机本地读取，不会上传。
+                    {t('支持 SubBook 导出的 JSON、CSV 表格；文件在手机本地读取，不会上传。')}
                   </Text>
                   <Pressable
                     style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
                     onPress={() => void chooseFile()}
                     disabled={busy}
                   >
-                    <Text style={styles.primaryButtonText}>{busy ? '读取中…' : '选择文件'}</Text>
+                    <Text style={styles.primaryButtonText}>{busy ? t('读取中…') : t('选择文件')}</Text>
                   </Pressable>
                   {fileName ? <Text style={styles.fileName}>{fileName}</Text> : null}
                 </View>
@@ -186,7 +191,7 @@ export default function ImportSheet({ subscriptions, onImport, onClose }: Props)
                 <View style={styles.warningBox}>
                   {warnings.slice(0, 4).map((warning) => (
                     <Text style={styles.warningText} key={warning}>
-                      {warning}
+                      {t(warning)}
                     </Text>
                   ))}
                 </View>
@@ -195,11 +200,15 @@ export default function ImportSheet({ subscriptions, onImport, onClose }: Props)
           ) : (
             <>
               <View style={styles.previewHead}>
-                <Text style={styles.sectionTitle}>解析出 {candidates.length} 条</Text>
+                <Text style={styles.sectionTitle}>
+                  {t('解析出 {count} 条', { count: candidates.length })}
+                </Text>
                 <Pressable
                   onPress={() => setSelected(candidates.map(() => selectedCount !== candidates.length))}
                 >
-                  <Text style={styles.link}>{selectedCount === candidates.length ? '全不选' : '全选'}</Text>
+                  <Text style={styles.link}>
+                    {selectedCount === candidates.length ? t('全不选') : t('全选')}
+                  </Text>
                 </Pressable>
               </View>
 
@@ -207,7 +216,7 @@ export default function ImportSheet({ subscriptions, onImport, onClose }: Props)
                 <View style={styles.warningBox}>
                   {warnings.slice(0, 4).map((warning) => (
                     <Text style={styles.warningText} key={warning}>
-                      {warning}
+                      {t(warning)}
                     </Text>
                   ))}
                 </View>
@@ -215,7 +224,6 @@ export default function ImportSheet({ subscriptions, onImport, onClose }: Props)
 
               <View style={styles.list}>
                 {candidates.map((candidate, index) => {
-                  const category = categoryById(candidate.category);
                   return (
                     <Pressable
                       key={`${candidate.name}-${index}`}
@@ -231,12 +239,16 @@ export default function ImportSheet({ subscriptions, onImport, onClose }: Props)
                         </Text>
                         <Text style={styles.candidateMeta} numberOfLines={1}>
                           {formatAmount(candidate.price, candidate.currency)} ·{' '}
-                          {formatDateCN(candidate.nextDate)} · {category.name}
+                          {formatDate(candidate.nextDate)} · {categoryName(candidate.category)}
                         </Text>
                         {candidate.duplicate ? (
-                          <Text style={styles.duplicateText}>可能重复：{candidate.duplicateReason}</Text>
+                          <Text style={styles.duplicateText}>
+                            {t('可能重复：{reason}', {
+                              reason: t(candidate.duplicateReason ?? '')
+                            })}
+                          </Text>
                         ) : candidate.warnings.length > 0 ? (
-                          <Text style={styles.candidateWarning}>{candidate.warnings[0]}</Text>
+                          <Text style={styles.candidateWarning}>{t(candidate.warnings[0]!)}</Text>
                         ) : null}
                       </View>
                       <Text style={styles.confidence}>{Math.round(candidate.confidence * 100)}%</Text>
@@ -246,7 +258,7 @@ export default function ImportSheet({ subscriptions, onImport, onClose }: Props)
               </View>
 
               <Pressable onPress={() => setCandidates(null)}>
-                <Text style={styles.link}>返回重新解析</Text>
+                <Text style={styles.link}>{t('返回重新解析')}</Text>
               </Pressable>
             </>
           )}

@@ -35,6 +35,9 @@ importers:
       '@subbook/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@subbook/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@subbook/importers':
         specifier: workspace:*
         version: link:../../packages/importers
@@ -103,6 +106,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@subbook/i18n':
+        specifier: workspace:*
+        version: link:../../packages/i18n
       '@subbook/importers':
         specifier: workspace:*
         version: link:../../packages/importers
@@ -127,6 +133,12 @@ importers:
         version: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(terser@5.51.4)(tsx@4.23.15)
 
   packages/core: {}
+
+  packages/i18n:
+    dependencies:
+      '@subbook/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/importers:
     dependencies:

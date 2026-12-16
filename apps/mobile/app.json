@@ -18,7 +18,7 @@
         "backgroundColor": "#1F7166"
       },
       "softwareKeyboardLayoutMode": "resize",
-      "versionCode": 2
+      "versionCode": 3
     },
     "plugins": ["expo-notifications", "./plugins/withCleartextTraffic"]
   }

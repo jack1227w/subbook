@@ -1,4 +1,5 @@
 import type { AppState } from '@subbook/core';
+import { t } from '@subbook/i18n';
 
 export interface SyncUser {
   id: number;
@@ -60,7 +61,7 @@ async function request<T>(path: string, options: RequestInit = {}, token?: strin
   try {
     response = await fetch(path, { ...options, headers });
   } catch {
-    throw new ApiError(0, '连接不到同步服务器，先检查服务端有没有启动', 'network_error');
+    throw new ApiError(0, t('连接不到同步服务器，先检查服务端有没有启动'), 'network_error');
   }
 
   const text = await response.text();
@@ -76,7 +77,7 @@ async function request<T>(path: string, options: RequestInit = {}, token?: strin
   if (!response.ok) {
     throw new ApiError(
       response.status,
-      String(payload?.message ?? '同步请求失败'),
+      t(String(payload?.message ?? '同步请求失败')),
       String(payload?.error ?? 'http_error'),
       payload?.server as CloudSnapshot | undefined
     );

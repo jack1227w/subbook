@@ -11,6 +11,7 @@ import {
   type Subscription,
   type SubscriptionStatus
 } from '@subbook/core';
+import { categoryName, t } from '@subbook/i18n';
 import { CloseIcon } from './icons';
 
 interface FormState {
@@ -115,40 +116,40 @@ export default function SubscriptionForm({ subscription, onSave, onClose }: Prop
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="form-title">
         <header className="modal-head">
           <div>
-            <h2 id="form-title">{subscription ? '编辑订阅' : '新增订阅'}</h2>
-            <p>{subscription ? '改完保存，统计立刻更新' : '记一笔，续费前心里有数'}</p>
+            <h2 id="form-title">{subscription ? t('编辑订阅') : t('新增订阅')}</h2>
+            <p>{subscription ? t('改完保存，统计立刻更新') : t('记一笔，续费前心里有数')}</p>
           </div>
-          <button type="button" className="icon-button" onClick={onClose} aria-label="关闭">
+          <button type="button" className="icon-button" onClick={onClose} aria-label={t('关闭')}>
             <CloseIcon />
           </button>
         </header>
 
         <form className="form-grid" onSubmit={submit} noValidate>
           <label className="field field-full">
-            <span>名称</span>
+            <span>{t('名称')}</span>
             <input
               autoFocus
               value={form.name}
               onChange={(event) => set('name', event.target.value)}
-              placeholder="比如 Netflix、iCloud+"
+              placeholder={t('比如 Netflix、iCloud+')}
               maxLength={40}
             />
-            {errors.name && <em className="field-error">{errors.name}</em>}
+            {errors.name && <em className="field-error">{t(errors.name)}</em>}
           </label>
 
           <label className="field">
-            <span>价格</span>
+            <span>{t('价格')}</span>
             <input
               value={form.price}
               onChange={(event) => set('price', event.target.value)}
               inputMode="decimal"
               placeholder="0.00"
             />
-            {errors.price && <em className="field-error">{errors.price}</em>}
+            {errors.price && <em className="field-error">{t(errors.price)}</em>}
           </label>
 
           <label className="field">
-            <span>币种</span>
+            <span>{t('币种')}</span>
             <select value={form.currency} onChange={(event) => set('currency', event.target.value)}>
               {CURRENCIES.map((currency) => (
                 <option value={currency.code} key={currency.code}>
@@ -159,69 +160,69 @@ export default function SubscriptionForm({ subscription, onSave, onClose }: Prop
           </label>
 
           <label className="field">
-            <span>续费周期</span>
+            <span>{t('续费周期')}</span>
             <select value={form.cycle} onChange={(event) => set('cycle', event.target.value)}>
               {CYCLES.map((cycle) => (
                 <option value={cycle.id} key={cycle.id}>
-                  {cycle.label}
+                  {t(cycle.label)}
                 </option>
               ))}
             </select>
-            {errors.cycle && <em className="field-error">{errors.cycle}</em>}
+            {errors.cycle && <em className="field-error">{t(errors.cycle)}</em>}
           </label>
 
           {form.cycle === 'custom' ? (
             <label className="field">
-              <span>每隔多少天</span>
+              <span>{t('每隔多少天')}</span>
               <input
                 value={form.customDays}
                 onChange={(event) => set('customDays', event.target.value)}
                 inputMode="numeric"
                 placeholder="30"
               />
-              {errors.customDays && <em className="field-error">{errors.customDays}</em>}
+              {errors.customDays && <em className="field-error">{t(errors.customDays)}</em>}
             </label>
           ) : (
             <label className="field">
-              <span>下次续费日</span>
+              <span>{t('下次续费日')}</span>
               <input
                 type="date"
                 value={form.nextDate}
                 onChange={(event) => set('nextDate', event.target.value)}
               />
-              {errors.nextDate && <em className="field-error">{errors.nextDate}</em>}
+              {errors.nextDate && <em className="field-error">{t(errors.nextDate)}</em>}
             </label>
           )}
 
           {form.cycle === 'custom' && (
             <label className="field">
-              <span>下次续费日</span>
+              <span>{t('下次续费日')}</span>
               <input
                 type="date"
                 value={form.nextDate}
                 onChange={(event) => set('nextDate', event.target.value)}
               />
-              {errors.nextDate && <em className="field-error">{errors.nextDate}</em>}
+              {errors.nextDate && <em className="field-error">{t(errors.nextDate)}</em>}
             </label>
           )}
 
           <label className="field">
-            <span>分类</span>
+            <span>{t('分类')}</span>
             <select value={form.category} onChange={(event) => set('category', event.target.value)}>
               {CATEGORIES.map((category) => (
                 <option value={category.id} key={category.id}>
-                  {category.name}
+                  {categoryName(category.id)}
                 </option>
               ))}
             </select>
           </label>
 
           <label className="field field-full">
-            <span>备注（可选）</span>
+            <span>{t('备注（可选）')}</span>
             <input
               value={form.notes}
               onChange={(event) => set('notes', event.target.value)}
-              placeholder="套餐名、账号、取消方式…"
+              placeholder={t('套餐名、账号、取消方式…')}
               maxLength={500}
             />
           </label>
@@ -233,15 +234,15 @@ export default function SubscriptionForm({ subscription, onSave, onClose }: Prop
               onChange={(event) => set('paused', event.target.checked)}
             />
             <i className="switch" />
-            <span>暂停这个订阅（不计入支出，也不提醒）</span>
+            <span>{t('暂停这个订阅（不计入支出，也不提醒）')}</span>
           </label>
 
           <footer className="modal-foot field-full">
             <button type="button" className="button ghost" onClick={onClose}>
-              取消
+              {t('取消')}
             </button>
             <button type="submit" className="button primary">
-              保存
+              {t('保存')}
             </button>
           </footer>
         </form>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { normalizeState, type AppState } from '@subbook/core';
+import { t } from '@subbook/i18n';
 import {
   ApiError,
   getCloudData,
@@ -50,7 +51,7 @@ export interface MobileSync {
 
 function messageOf(error: unknown): string {
   if (error instanceof ApiError) return error.message;
-  return error instanceof Error ? error.message : '同步失败';
+  return error instanceof Error ? error.message : t('同步失败');
 }
 
 export function useMobileSync(state: AppState, applyState: (next: AppState) => void): MobileSync {
@@ -147,7 +148,7 @@ export function useMobileSync(state: AppState, applyState: (next: AppState) => v
       if (resumeError instanceof ApiError && resumeError.status === 401) {
         persistSession(null);
         setStatus('local');
-        setError('登录已过期，请重新登录');
+        setError(t('登录已过期，请重新登录'));
       } else {
         setError(messageOf(resumeError));
         setStatus('error');
@@ -248,7 +249,7 @@ export function useMobileSync(state: AppState, applyState: (next: AppState) => v
       } else if (syncError instanceof ApiError && syncError.status === 401) {
         persistSession(null);
         setStatus('local');
-        setError('登录已过期，请重新登录');
+        setError(t('登录已过期，请重新登录'));
       } else {
         setError(messageOf(syncError));
         setStatus('error');

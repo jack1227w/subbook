@@ -20,6 +20,7 @@ Requirements: Android 8.0+ (API 24+), arm64 recommended; the APK includes all AB
 
 - [ ] Add a subscription, edit it, pause it, delete it.
 - [ ] Switch tabs: subscriptions, stats, settings.
+- [ ] Switch language (Settings → Language); check dates, renewal badges and validation messages.
 - [ ] Search and sort; change the base currency.
 - [ ] Settings → Renewal reminders: allow notifications for **SubBook**, send a test notification.
 - [ ] Import a pasted receipt, and import a CSV or JSON file. Check duplicate detection.

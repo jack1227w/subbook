@@ -17,6 +17,7 @@ Play，APK 从 GitHub Releases 直接安装。
 
 - [ ] 新增、编辑、暂停、删除一个订阅
 - [ ] 切换订阅、统计、设置三个页面
+- [ ] 设置 → 语言切换中英文；检查日期、续费状态和表单校验
 - [ ] 搜索、排序、切换基础货币
 - [ ] 设置 → 续费提醒：允许 **SubBook** 通知，发送测试通知
 - [ ] 粘贴收据导入；CSV/JSON 文件导入；检查重复检测
@@ -31,7 +32,7 @@ Play，APK 从 GitHub Releases 直接安装。
 在 GitHub 提 issue，选 **Beta feedback** 模板，写清楚：
 
 - 手机型号、Android 版本（例如 Redmi Note 12 / Android 14）
-- 安装的版本：`0.1.0`（beta 2，正式签名）或对应 Release tag
+- 安装的版本：`0.1.0`（beta 3，正式签名）或对应 Release tag
 - 具体步骤、期望结果、实际结果
 - 视觉问题附截图/录屏
 - 崩溃：写时间点和操作；能抓 `adb logcat` 更好

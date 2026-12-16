@@ -41,14 +41,14 @@ source "/Users/jack/Desktop/SubBook-签名密钥/keystore.properties"
 - `app/build/outputs/apk/release/app-release.apk` —— 可安装的签名 APK（约 72MB，所有架构）
 - `app/build/outputs/bundle/release/app-release.aab` —— Play 用的 AAB（约 48MB），不能直接装手机
 
-`app.json` 里 `android.versionCode: 2`。密钥是 `CN=SubBook, OU=Android, O=SubBook`
+`app.json` 里 `android.versionCode: 3`。密钥是 `CN=SubBook, OU=Android, O=SubBook`
 （SHA-256 `dc98620d...c5fa31`），用 `keytool` 生成，放在仓库外的
 `/Users/jack/Desktop/SubBook-签名密钥`。**务必备份 `.jks` 和 `keystore.properties`**；丢了以后
 无法用同一签名更新 App（上 Play 后可通过 Play App Signing 重置 upload key）。
 
 开源贡献者自己生成一把 key，用同样的注入参数即可；仓库里没有密钥。
 
-签名 Beta（`v0.1.0-beta.2`）和 debug 签名的 `v0.1.0-beta.1` 签名不同，Android 要求先卸载旧包。
+签名 Beta（`v0.1.0-beta.3`）和 debug 签名的 `v0.1.0-beta.2` 签名不同，Android 要求先卸载旧包。
 
 ## HTTP 明文（仅 Beta）
 
@@ -62,7 +62,7 @@ App 要连自托管的 `http://192.168.2.15:8787`。Android release 默认禁止
 
 ```bash
 adb devices
-adb install -r /Users/jack/Desktop/SubBook-0.1.0-beta.2-signed.apk
+adb install -r /Users/jack/Desktop/SubBook-0.1.0-beta.3-signed.apk
 ```
 
 包名 `app.subbook.mobile`，可以和 Expo Go 共存。Expo Go 里的数据不会带过来，Beta 是本机空库。

@@ -12,6 +12,7 @@ import {
   View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { formatDateTime, t } from '@subbook/i18n';
 import type { MobileSync, MobileSyncConflict, MobileSyncStatus } from './useMobileSync';
 import { colors, radius } from './theme';
 
@@ -21,25 +22,21 @@ interface Props {
   onClose: () => void;
 }
 
-const STATUS_LABEL: Record<MobileSyncStatus, string> = {
-  local: '仅本机',
-  synced: '已同步',
-  syncing: '同步中…',
-  pending: '有修改待同步',
-  conflict: '有冲突待处理',
-  error: '同步异常'
-};
-
-function formatTime(value: string | null): string {
-  if (!value) return '还没同步过';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString('zh-CN', {
-    month: 'numeric',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  });
+function statusLabel(status: MobileSyncStatus): string {
+  switch (status) {
+    case 'local':
+      return t('仅本机');
+    case 'synced':
+      return t('已同步');
+    case 'syncing':
+      return t('同步中…');
+    case 'pending':
+      return t('有修改待同步');
+    case 'conflict':
+      return t('有冲突待处理');
+    case 'error':
+      return t('同步异常');
+  }
 }
 
 export default function SyncSheet({ sync, subscriptionCount, onClose }: Props) {
@@ -65,10 +62,14 @@ export default function SyncSheet({ sync, subscriptionCount, onClose }: Props) {
   };
 
   const restore = (version: number) => {
-    Alert.alert('恢复历史版本', `恢复 v${version}？服务器会把它保存成新版本，当前版本不会丢。`, [
-      { text: '取消', style: 'cancel' },
-      { text: '恢复', onPress: () => void sync.restore(version) }
-    ]);
+    Alert.alert(
+      t('恢复历史版本'),
+      t('恢复 v{version}？服务器会把它保存成新版本，当前版本不会丢。', { version }),
+      [
+        { text: t('取消'), style: 'cancel' },
+        { text: t('恢复'), onPress: () => void sync.restore(version) }
+      ]
+    );
   };
 
   return (
@@ -76,9 +77,9 @@ export default function SyncSheet({ sync, subscriptionCount, onClose }: Props) {
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.header}>
           <Pressable onPress={onClose} hitSlop={8}>
-            <Text style={styles.cancel}>关闭</Text>
+            <Text style={styles.cancel}>{t('关闭')}</Text>
           </Pressable>
-          <Text style={styles.title}>账号与同步</Text>
+          <Text style={styles.title}>{t('账号与同步')}</Text>
           <View style={styles.headerSpacer} />
         </View>
 
@@ -93,7 +94,7 @@ export default function SyncSheet({ sync, subscriptionCount, onClose }: Props) {
             {!sync.session ? (
               <>
                 <View style={styles.card}>
-                  <Text style={styles.sectionTitle}>同步服务器</Text>
+                  <Text style={styles.sectionTitle}>{t('同步服务器')}</Text>
                   <TextInput
                     style={styles.input}
                     value={serverUrl}
@@ -105,8 +106,9 @@ export default function SyncSheet({ sync, subscriptionCount, onClose }: Props) {
                     placeholderTextColor={colors.faint}
                   />
                   <Text style={styles.hint}>
-                    手机和 Mac 要在同一 Wi-Fi。电脑运行 <Text style={styles.code}>pnpm dev:server:lan</Text>，
-                    手机用电脑的局域网 IP。
+                    {t('手机和 Mac 要在同一 Wi-Fi。电脑运行')}{' '}
+                    <Text style={styles.code}>pnpm dev:server:lan</Text>
+                    {t('，手机用电脑的局域网 IP。')}
                   </Text>
                 </View>
 
@@ -116,17 +118,21 @@ export default function SyncSheet({ sync, subscriptionCount, onClose }: Props) {
                       style={[styles.tab, mode === 'login' && styles.tabActive]}
                       onPress={() => setMode('login')}
                     >
-                      <Text style={[styles.tabText, mode === 'login' && styles.tabTextActive]}>登录</Text>
+                      <Text style={[styles.tabText, mode === 'login' && styles.tabTextActive]}>
+                        {t('登录')}
+                      </Text>
                     </Pressable>
                     <Pressable
                       style={[styles.tab, mode === 'register' && styles.tabActive]}
                       onPress={() => setMode('register')}
                     >
-                      <Text style={[styles.tabText, mode === 'register' && styles.tabTextActive]}>注册</Text>
+                      <Text style={[styles.tabText, mode === 'register' && styles.tabTextActive]}>
+                        {t('注册')}
+                      </Text>
                     </Pressable>
                   </View>
 
-                  <Text style={styles.label}>邮箱</Text>
+                  <Text style={styles.label}>{t('邮箱')}</Text>
                   <TextInput
                     style={styles.input}
                     value={email}
@@ -137,13 +143,13 @@ export default function SyncSheet({ sync, subscriptionCount, onClose }: Props) {
                     placeholder="you@example.com"
                     placeholderTextColor={colors.faint}
                   />
-                  <Text style={styles.label}>密码</Text>
+                  <Text style={styles.label}>{t('密码')}</Text>
                   <TextInput
                     style={styles.input}
                     value={password}
                     onChangeText={setPassword}
                     secureTextEntry
-                    placeholder={mode === 'register' ? '至少 8 位' : '密码'}
+                    placeholder={mode === 'register' ? t('至少 8 位') : t('密码')}
                     placeholderTextColor={colors.faint}
                   />
                   <Pressable
@@ -152,12 +158,16 @@ export default function SyncSheet({ sync, subscriptionCount, onClose }: Props) {
                     disabled={sync.busy || !email.trim() || password.length < 8}
                   >
                     <Text style={styles.primaryButtonText}>
-                      {sync.busy ? '连接中…' : mode === 'login' ? '登录并同步' : '注册并同步'}
+                      {sync.busy ? t('连接中…') : mode === 'login' ? t('登录并同步') : t('注册并同步')}
                     </Text>
                   </Pressable>
                   <Text style={styles.hint}>
-                    本机现在有 {subscriptionCount} 个订阅。云端为空时会上传本机；两边都有不同数据时，
-                    会让你选择保留哪一边。
+                    {t(
+                      '本机现在有 {count} 个订阅。云端为空时会上传本机；两边都有不同数据时，会让你选择保留哪一边。',
+                      {
+                        count: subscriptionCount
+                      }
+                    )}
                   </Text>
                 </View>
               </>
@@ -166,14 +176,17 @@ export default function SyncSheet({ sync, subscriptionCount, onClose }: Props) {
                 <View style={styles.accountCard}>
                   <Text style={styles.email}>{sync.session.email}</Text>
                   <Text style={styles.accountMeta}>
-                    {STATUS_LABEL[sync.status]} · v{sync.session.version} · 上次{' '}
-                    {formatTime(sync.session.lastSyncedAt)}
+                    {t('{status} · v{version} · 上次 {time}', {
+                      status: statusLabel(sync.status),
+                      version: sync.session.version,
+                      time: formatDateTime(sync.session.lastSyncedAt)
+                    })}
                   </Text>
                   <Text style={styles.serverMeta}>{sync.serverUrl}</Text>
                 </View>
 
                 {sync.pending && sync.status !== 'conflict' ? (
-                  <Text style={styles.pendingText}>本机有改动还没上传，点「立即同步」。</Text>
+                  <Text style={styles.pendingText}>{t('本机有改动还没上传，点「立即同步」。')}</Text>
                 ) : null}
 
                 <View style={styles.actions}>
@@ -182,33 +195,35 @@ export default function SyncSheet({ sync, subscriptionCount, onClose }: Props) {
                     onPress={() => void sync.syncNow()}
                     disabled={sync.busy || sync.status === 'conflict'}
                   >
-                    <Text style={styles.primaryButtonText}>{sync.busy ? '同步中…' : '立即同步'}</Text>
+                    <Text style={styles.primaryButtonText}>{sync.busy ? t('同步中…') : t('立即同步')}</Text>
                   </Pressable>
                   <Pressable
                     style={({ pressed }) => [styles.ghostButton, pressed && styles.pressed]}
                     onPress={() => void openHistory()}
                   >
-                    <Text style={styles.ghostButtonText}>{showHistory ? '收起历史' : '历史版本'}</Text>
+                    <Text style={styles.ghostButtonText}>{showHistory ? t('收起历史') : t('历史版本')}</Text>
                   </Pressable>
                   <Pressable
                     style={({ pressed }) => [styles.ghostButton, pressed && styles.pressed]}
                     onPress={() => void sync.logout()}
                   >
-                    <Text style={[styles.ghostButtonText, styles.danger]}>退出登录</Text>
+                    <Text style={[styles.ghostButtonText, styles.danger]}>{t('退出登录')}</Text>
                   </Pressable>
                 </View>
 
                 {showHistory ? (
                   <View style={styles.historyList}>
                     {sync.history.length === 0 ? (
-                      <Text style={styles.emptyText}>还没有历史版本。每次同步成功后，上一版会存进这里。</Text>
+                      <Text style={styles.emptyText}>
+                        {t('还没有历史版本。每次同步成功后，上一版会存进这里。')}
+                      </Text>
                     ) : (
                       sync.history.map((item) => (
                         <View style={styles.historyRow} key={item.id}>
                           <Text style={styles.historyVersion}>v{item.version}</Text>
-                          <Text style={styles.historyMeta}>{formatTime(item.updatedAt)}</Text>
+                          <Text style={styles.historyMeta}>{formatDateTime(item.updatedAt)}</Text>
                           <Pressable onPress={() => restore(item.version)} disabled={sync.busy}>
-                            <Text style={styles.link}>恢复</Text>
+                            <Text style={styles.link}>{t('恢复')}</Text>
                           </Pressable>
                         </View>
                       ))
@@ -216,7 +231,9 @@ export default function SyncSheet({ sync, subscriptionCount, onClose }: Props) {
                   </View>
                 ) : null}
 
-                <Text style={styles.hint}>同步是手动的；改完订阅要点「立即同步」。冲突不会自动合并。</Text>
+                <Text style={styles.hint}>
+                  {t('同步是手动的；改完订阅要点「立即同步」。冲突不会自动合并。')}
+                </Text>
               </>
             )}
           </ScrollView>
@@ -239,34 +256,36 @@ export function SyncConflictSheet({ conflict, localCount, busy, onChoose }: Conf
     <Modal visible transparent animationType="fade" onRequestClose={() => undefined}>
       <View style={styles.overlay}>
         <View style={styles.conflictSheet}>
-          <Text style={styles.conflictTitle}>发现同步冲突</Text>
-          <Text style={styles.conflictSubtitle}>云端和本机都有数据，而且内容不一样</Text>
+          <Text style={styles.conflictTitle}>{t('发现同步冲突')}</Text>
+          <Text style={styles.conflictSubtitle}>{t('云端和本机都有数据，而且内容不一样')}</Text>
           <View style={styles.conflictCounts}>
             <View style={styles.conflictCount}>
-              <Text style={styles.conflictLabel}>云端</Text>
+              <Text style={styles.conflictLabel}>{t('云端')}</Text>
               <Text style={styles.conflictValue}>v{conflict.snapshot.version}</Text>
-              <Text style={styles.conflictHint}>{cloudCount} 个订阅</Text>
+              <Text style={styles.conflictHint}>{t('{count} 个订阅', { count: cloudCount })}</Text>
             </View>
             <View style={styles.conflictCount}>
-              <Text style={styles.conflictLabel}>本机</Text>
-              <Text style={styles.conflictValue}>{localCount} 个订阅</Text>
-              <Text style={styles.conflictHint}>选一边保留</Text>
+              <Text style={styles.conflictLabel}>{t('本机')}</Text>
+              <Text style={styles.conflictValue}>{t('{count} 个订阅', { count: localCount })}</Text>
+              <Text style={styles.conflictHint}>{t('选一边保留')}</Text>
             </View>
           </View>
-          <Text style={styles.conflictHelp}>不会自动合并。旧版本会先归档，之后还能从历史版本恢复。</Text>
+          <Text style={styles.conflictHelp}>
+            {t('不会自动合并。旧版本会先归档，之后还能从历史版本恢复。')}
+          </Text>
           <Pressable
             style={({ pressed }) => [styles.primaryButton, pressed && styles.pressed]}
             onPress={() => onChoose('cloud')}
             disabled={busy}
           >
-            <Text style={styles.primaryButtonText}>用云端覆盖本机</Text>
+            <Text style={styles.primaryButtonText}>{t('用云端覆盖本机')}</Text>
           </Pressable>
           <Pressable
             style={({ pressed }) => [styles.dangerButton, pressed && styles.pressed]}
             onPress={() => onChoose('local')}
             disabled={busy}
           >
-            <Text style={styles.dangerButtonText}>保留本机并上传</Text>
+            <Text style={styles.dangerButtonText}>{t('保留本机并上传')}</Text>
           </Pressable>
         </View>
       </View>

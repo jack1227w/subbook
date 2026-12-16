@@ -4,7 +4,7 @@
 
 > Owner: solo full-stack developer (full-time, 6–8 h/day)  
 > Goal: open-source, self-hosted subscription tracker for a global audience, shipping Android first, then iOS/iPad, then desktop.  
-> Current state: **Phase E in progress (2026-12-13)** — Phase D verified on the Redmi; local JDK 17 + Android SDK installed; standalone release APK installed successfully on the Redmi; Docker Compose built, health check passed, sync upload and restart persistence verified; GitHub Pages demo deployed; signed upload key created outside the repo; signed APK + AAB built; `v0.1.0-beta.2` prerelease published with signed APK, AAB and checksums; tester guide and feedback template are in. Signed APK installed on the Redmi; pinned tester call opened. Next: external testers and feedback triage (iOS deferred). 48 core tests, 16 importer tests, 16 server tests.
+> Current state: **Bilingual beta (2026-12-16)** — Phase D verified on the Redmi; local JDK 17 + Android SDK installed; English/中文 bilingual UI shipped in web + mobile (`@subbook/i18n`, auto-detect + switch, 8 tests), demo redeployed, `v0.1.0-beta.3` signed APK/AAB built. Earlier: Android beta and Docker verified, signed upload key outside repo, tester call pinned. Next: external testers and feedback triage (iOS deferred). 48 core tests, 16 importer tests, 16 server tests.
 
 ---
 
@@ -194,7 +194,7 @@ Tasks:
 
 ---
 
-### Phase G — Public launch + v1.1 (Weeks 8–12)
+### Phase G — Public launch + v1.1 🧪 in progress — bilingual shipped (Weeks 8–12)
 
 **Goal:** public visibility and a stable v1.
 
