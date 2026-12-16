@@ -126,7 +126,9 @@ All notable changes to SubBook are documented here.
 - Localized demo sample data (names and notes) and an English sample CSV download.
 - Verified English and Chinese web/mobile flows; English rendered text has no Chinese except the
   explicit language toggle.
-- `v0.1.0-beta.3` signed APK + AAB built with the same upload key (versionCode 3).
+- `v0.1.0-beta.3` signed APK + AAB built with the same upload key (versionCode 3) and published on GitHub Releases:
+  <https://github.com/jack1227w/subbook/releases/tag/v0.1.0-beta.3>.
+- Live demo redeployed with English and Chinese screenshots (`screenshot-web-demo*.png`).
 
 ## [0.1.0] — 2026-12-03
 
