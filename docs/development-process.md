@@ -4,7 +4,7 @@
 
 > Owner: solo full-stack developer (full-time, 6–8 h/day)  
 > Goal: open-source, self-hosted subscription tracker for a global audience, shipping Android first, then iOS/iPad, then desktop.  
-> Current state: **Bilingual beta (2026-12-16)** — Phase D verified on the Redmi; local JDK 17 + Android SDK installed; English/中文 bilingual UI shipped in web + mobile (`@subbook/i18n`, auto-detect + switch, 8 tests), demo redeployed, `v0.1.0-beta.3` signed APK/AAB published and tester call updated. 88 tests, CI green. Next: Redmi update check, external testers and feedback triage (iOS deferred). 48 core tests, 16 importer tests, 16 server tests.
+> Current state: **Bilingual beta (2026-12-16)** — Phase D verified on the Redmi; local JDK 17 + Android SDK installed; English/中文 bilingual UI shipped (`@subbook/i18n`, auto-detect + switch, 8 tests). Beta 3 crashed on Android startup; Beta 4 (`v0.1.0-beta.4`) hotfix guards the web-only `?lang=` query with `Platform.OS === 'web'`, signed APK/AAB published. 88 tests, CI green. Next: Redmi launch confirmation, external testers and feedback triage (iOS deferred). 48 core tests, 16 importer tests, 16 server tests.
 
 ---
 
