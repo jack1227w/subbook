@@ -52,8 +52,9 @@ and `keystore.properties`; losing them means you cannot update the app with the 
 For an open-source contributor, generate your own key with `keytool` and use the same injected
 signing flags; no secrets are committed.
 
-The signed beta (`v0.1.0-beta.3`) uses a different key from the debug-signed `v0.1.0-beta.2`, so
-Android requires uninstalling the old build first.
+The signed beta (`v0.1.0-beta.4`) uses a different key from the debug-signed `v0.1.0-beta.1`, so
+Android requires uninstalling the debug build first. Signed Betas 2, 3 and 4 share the same upload
+key and can update in place.
 
 ## Cleartext HTTP (beta only)
 
@@ -69,7 +70,7 @@ apps”. Or with USB debugging enabled:
 
 ```bash
 adb devices
-adb install -r /Users/jack/Desktop/SubBook-0.1.0-beta.3-signed.apk
+adb install -r /Users/jack/Desktop/SubBook-0.1.0-beta.4-signed.apk
 ```
 
 The app installs alongside Expo Go under package `app.subbook.mobile`. Data from Expo Go does not

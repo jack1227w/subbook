@@ -1,10 +1,12 @@
+import { Platform } from 'react-native';
 import { detectLocale, normalizeLocale, type Locale } from '@subbook/i18n';
 import { getSetting, setSetting } from './db';
 
 const LOCALE_KEY = 'locale';
 
 export function initialLocale(): Locale {
-  if (typeof window !== 'undefined') {
+  // React Native defines `window` but has no `location`; only the web preview has a query string.
+  if (Platform.OS === 'web' && typeof window !== 'undefined' && window.location) {
     const query = new URLSearchParams(window.location.search).get('lang');
     if (query) return normalizeLocale(query);
   }

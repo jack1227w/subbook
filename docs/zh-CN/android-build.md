@@ -48,7 +48,8 @@ source "/Users/jack/Desktop/SubBook-签名密钥/keystore.properties"
 
 开源贡献者自己生成一把 key，用同样的注入参数即可；仓库里没有密钥。
 
-签名 Beta（`v0.1.0-beta.3`）和 debug 签名的 `v0.1.0-beta.2` 签名不同，Android 要求先卸载旧包。
+签名 Beta（`v0.1.0-beta.4`）和 debug 签名的 `v0.1.0-beta.1` 签名不同，Android 要求先卸载 debug 包。
+签名 Beta 2、3、4 用同一把上传密钥，可以直接覆盖安装。
 
 ## HTTP 明文（仅 Beta）
 
@@ -62,7 +63,7 @@ App 要连自托管的 `http://192.168.2.15:8787`。Android release 默认禁止
 
 ```bash
 adb devices
-adb install -r /Users/jack/Desktop/SubBook-0.1.0-beta.3-signed.apk
+adb install -r /Users/jack/Desktop/SubBook-0.1.0-beta.4-signed.apk
 ```
 
 包名 `app.subbook.mobile`，可以和 Expo Go 共存。Expo Go 里的数据不会带过来，Beta 是本机空库。

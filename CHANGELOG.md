@@ -130,6 +130,15 @@ All notable changes to SubBook are documented here.
   <https://github.com/jack1227w/subbook/releases/tag/v0.1.0-beta.3>.
 - Live demo redeployed with English and Chinese screenshots (`screenshot-web-demo*.png`).
 
+### Fixed — Android launch crash (v0.1.0-beta.4)
+
+- Beta 3 crashed on Android startup: locale detection read `window.location.search` for the web
+  `?lang=` override, but React Native defines `window` without `location`. The query read is now
+  guarded by `Platform.OS === 'web'`; native uses the saved setting / device language only.
+- `v0.1.0-beta.4` signed APK + AAB (versionCode 4, same upload key) published as a hotfix:
+  <https://github.com/jack1227w/subbook/releases/tag/v0.1.0-beta.4>.
+- Updating from Beta 3 keeps data; beta 1 still needs a one-time uninstall.
+
 ## [0.1.0] — 2026-12-03
 
 ### Added

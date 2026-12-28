@@ -7,7 +7,7 @@
 > [English README](README.md) · [中文开发文档](docs/zh-CN/README.md)
 
 > 状态：**中英文双语公开 Beta**。签名 APK、Play-ready AAB 和校验和已在
-> [GitHub Releases](https://github.com/jack1227w/subbook/releases/tag/v0.1.0-beta.3)，Web 演示在
+> [GitHub Releases](https://github.com/jack1227w/subbook/releases/tag/v0.1.0-beta.4)，Web 演示在
 > GitHub Pages，Docker 自托管已验证。正在找 **5–10 个 Android 测试者**：见置顶
 > [招募 Issue](https://github.com/jack1227w/subbook/issues/1)。iOS 暂停。
 
@@ -35,14 +35,14 @@ AI 工具、流媒体、云存储、音乐、软件会员……订阅越来越�
 | Fastify + SQLite API、健康检查、自托管配置 | ✅ 16 个测试 |
 | Android / iOS App（Expo）：增删改、统计、SQLite、导入、提醒、同步 | ✅ 红米已通过 Expo Go 验证 |
 | 独立 Android Beta APK（debug 签名） | ✅ 红米已安装验收 |
-| 正式签名 Android Beta APK + AAB（v0.1.0-beta.3） | ✅ 可覆盖 Beta 2 升级；待红米验收 |
+| 正式签名 Android Beta APK + AAB（v0.1.0-beta.4） | 🧪 启动闪退修复版；待红米验收 |
 | 中英文双语界面 + 自动识别 + 手动切换 | ✅ Web + 手机已验证；8 个 i18n 测试 |
 | 手机导入：粘贴收据、CSV/JSON 文件、预览去重 | ✅ 红米已验证 |
 | 手机账号 + 自托管同步、冲突/历史 | ✅ 红米已验证 |
 | 本地续费提醒：提前 7/3/1/0 天，早上 09:00 | ✅ 红米已验证 |
 | 自托管 Docker 镜像 | ✅ 已构建，健康检查 + 持久化实测通过 |
 | GitHub Pages Web 演示 | ✅ 已上线（示例数据，只存在浏览器） |
-| GitHub Release v0.1.0-beta.3 | ✅ 签名 APK + AAB + 校验和；预发布 |
+| GitHub Release v0.1.0-beta.4 | 🧪 修复版发布；签名 APK + AAB + 校验和 |
 
 自动化测试合计 **88** 个（48 领域 + 16 导入 + 16 服务端 + 8 i18n）。
 
